@@ -34,6 +34,7 @@ asked (condition A).
 | Exploratory | Among Asked vignettes, do ratings differ by consent decision? | Mixed model with consent decision (consented to both / mixed / declined both), plus a check of the same participants' Not asked ratings |
 | Exploratory | Is the decision gap larger in Asked than Not asked vignettes? | Mixed model with participant consent rate × condition |
 | Exploratory | Is Not asked closer to consenters than to decliners? | Absolute-gap contrast at the group level (cluster-robust SEs) and relative to each participant's own Not asked baseline |
+| Exploratory | Are participants' average ratings related to AI use or other demographics? | Spearman correlations and Welch t-tests on person means (AI use family and other-demographics family, Holm within each); joint model of personal AI use, AI-for-health and age |
 | Exploratory | Is the own-baseline decline effect concentrated in V3? | Own-baseline model with decision × vignette; refits without V3, without participants whose decision changed, and without the random intercept |
 
 Conventions:
@@ -90,7 +91,7 @@ outcomes |>
 Within each vignette, different participants were in the Asked and Not asked
 conditions, so these are independent-groups comparisons. Welch's t-test is
 used because it does not assume equal variances. The outcomes are bounded 1–5
-scores; with about 29 per group the t-test is reasonably robust to their
+scores; with about 32 per group the t-test is reasonably robust to their
 non-normality, and the Wilcoxon rank-sum test is reported as a check
 (particularly for satisfaction, a single ordinal item).
 
@@ -151,14 +152,17 @@ ggplot(h1a, aes(x = diff, y = fct_rev(vignette), xmin = conf_low, xmax = conf_hi
   )
 ```
 
-How large a difference could these comparisons reliably detect? With about 29
-per group, a two-sided t-test at α = .05 has 80% power only for a
-standardised difference of:
+How large a difference could these comparisons reliably detect? At the
+average group size below, a two-sided t-test at α = .05 has 80% power only
+for a standardised difference of:
 
 ```{r}
 #| label: h1a-power
 
-power.t.test(n = 29, power = 0.8, sd = 1, sig.level = 0.05)$delta
+n_per_group <- round(mean(count(outcomes, vignette, condition)$n))
+n_per_group
+
+power.t.test(n = n_per_group, power = 0.8, sd = 1, sig.level = 0.05)$delta
 ```
 
 ## H1b: Within-person effect of condition
@@ -874,8 +878,9 @@ is applied across the three outcomes.
 
 The consent rate is the same person-level value in both conditions, so the
 Asked gap here can differ slightly from the vignette-specific decision
-contrasts above (10 participants made different decisions in their two Asked
-vignettes).
+contrasts above
+(`r asked |> summarise(k = n_distinct(decision), .by = ResponseId) |> filter(k > 1) |> nrow()`
+participants made different decisions in their two Asked vignettes).
 
 ```{r}
 #| label: decision-gap
@@ -978,7 +983,7 @@ two gaps share Not asked as their reference, so:
 
 It is answered in two ways:
 
-1. **Group level.** All 174 observations are classified by status (Not asked,
+1. **Group level.** All `r nrow(mm_data)` observations are classified by status (Not asked,
    Consented to both, Mixed, Declined both) and compared as groups. A linear
    model with vignette as a covariate is used, with cluster-robust (CR1)
    standard errors by participant and df = participants − 1. A random-intercept
@@ -1300,6 +1305,241 @@ The decision × vignette test has very little power: V1 and V2 contain only a
 handful of "Declined both" ratings, so their vignette-specific estimates are
 imprecise. The leave-out refits are therefore the more informative check.
 
+## Exploratory: demographics and participants' average ratings
+
+Do participants' overall ratings of MedHelper relate to who they are,
+especially how much they use AI tools? Demographics are person-level, so each
+participant's outcomes are averaged across their three vignettes
+(*N* = `r n_distinct(outcomes$ResponseId)`).
+Each participant saw both conditions in a 2:1 split, and condition had no
+detectable effect (H1b), so these averages are not adjusted for condition.
+
+Two families of tests, each Holm-corrected across its tests:
+
+- **AI use (9 tests).** AI use for school or work and for personal purposes
+  are ordinal (Never = 0 to Daily = 4) and are tested with Spearman
+  correlations. The 95% CIs use the Fisher z transformation with the Bonett
+  and Wright (2000) standard error. Having used AI for one's own health is
+  compared as Yes vs. No with Welch's *t* test; "Not sure"
+  (*n* = `r sum(panel$demo_ai_health == "Not sure", na.rm = TRUE)`) is
+  excluded.
+- **Other demographics (12 tests).** Age range (ordinal, Spearman); gender
+  (Woman vs. Man, Welch; the
+  `r sum(!panel$demo_gender %in% c("Woman", "Man"))` participants with
+  other answers are excluded); and role and
+  field of study (Kruskal–Wallis, because several groups are very small).
+
+```{r}
+#| label: demo-person-means
+
+ai_levels <- c("Never", "Less than monthly", "Monthly", "Weekly", "Daily")
+age_levels <- c("18-20", "21-24", "25-29", "30-39", "40 or older")
+
+person_means <- outcomes |>
+  summarise(across(names(outcome_labels), mean), .by = ResponseId) |>
+  left_join(select(panel, ResponseId, starts_with("demo_")), by = join_by(ResponseId)) |>
+  mutate(
+    ai_work = match(demo_ai_school_work, ai_levels) - 1,
+    ai_personal = match(demo_ai_personal, ai_levels) - 1,
+    age = match(demo_age, age_levels),
+    ai_health_yes = case_when(demo_ai_health == "Yes" ~ 1L, demo_ai_health == "No" ~ 0L)
+  )
+
+ai_question_labels <- c(
+  demo_ai_school_work = "AI use: school or work",
+  demo_ai_personal = "AI use: personal",
+  demo_ai_health = "Used AI for own health"
+)
+
+# Predictor overlap
+person_means |>
+  select(ai_work, ai_personal, ai_health_yes, age) |>
+  cor(method = "spearman", use = "pairwise.complete.obs") |>
+  round(2)
+
+# Spearman correlation with a Fisher-z CI (Bonett & Wright, 2000)
+spearman_ci <- function(x, y) {
+  keep <- complete.cases(x, y)
+  x <- x[keep]
+  y <- y[keep]
+  n <- length(x)
+  rho <- cor(x, y, method = "spearman")
+  se <- sqrt((1 + rho^2 / 2) / (n - 3))
+  tibble(
+    n = n,
+    estimate = rho,
+    conf_low = tanh(atanh(rho) - qnorm(0.975) * se),
+    conf_high = tanh(atanh(rho) + qnorm(0.975) * se),
+    p = cor.test(x, y, method = "spearman", exact = FALSE)$p.value
+  )
+}
+
+# Welch t-test for a two-level person variable (estimate = level2 − level1)
+welch_diff <- function(data, y, group, levels) {
+  d <- filter(data, .data[[group]] %in% levels) |>
+    mutate(g = factor(.data[[group]], levels = levels))
+  t <- t.test(d[[y]][d$g == levels[2]], d[[y]][d$g == levels[1]])
+  g <- effectsize::hedges_g(d[[y]][d$g == levels[2]], d[[y]][d$g == levels[1]], pooled_sd = FALSE)
+  tibble(
+    n = nrow(d),
+    estimate = unname(t$estimate[1] - t$estimate[2]),
+    conf_low = t$conf.int[1],
+    conf_high = t$conf.int[2],
+    p = t$p.value,
+    g = g$Hedges_g
+  )
+}
+```
+
+### AI use
+
+```{r}
+#| label: demo-ai
+
+ai_tests <- bind_rows(
+  expand_grid(
+    predictor = c("AI use: school or work", "AI use: personal"),
+    measure = names(outcome_labels)
+  ) |>
+    mutate(
+      test = "Spearman rho",
+      res = map2(predictor, measure, \(pr, y) {
+        x <- if (pr == "AI use: personal") person_means$ai_personal else person_means$ai_work
+        spearman_ci(x, person_means[[y]])
+      })
+    ),
+  tibble(predictor = "Used AI for own health", measure = names(outcome_labels)) |>
+    mutate(
+      test = "Yes − No (Welch)",
+      res = map(measure, \(y) welch_diff(person_means, y, "demo_ai_health", c("No", "Yes")))
+    )
+) |>
+  unnest(res) |>
+  mutate(
+    measure = factor(outcome_labels[measure], levels = outcome_labels),
+    p_holm = p.adjust(p, "holm")
+  )
+
+ai_tests |>
+  mutate(across(where(is.double), \(x) round(x, 3)))
+```
+
+Mean ratings at each level of AI use (the association with personal use is
+not a steady increase):
+
+```{r}
+#| label: demo-ai-means
+
+ai_level_means <- person_means |>
+  pivot_longer(
+    c(demo_ai_school_work, demo_ai_personal, demo_ai_health),
+    names_to = "question", values_to = "level"
+  ) |>
+  mutate(
+    question = factor(ai_question_labels[question], levels = ai_question_labels),
+    level = factor(level, levels = c(ai_levels, "No", "Not sure", "Yes"))
+  ) |>
+  summarise(
+    n = n(),
+    across(names(outcome_labels), \(x) round(mean(x), 2)),
+    .by = c(question, level)
+  ) |>
+  arrange(question, level)
+
+ai_level_means
+```
+
+```{r}
+#| label: plot-demo-ai
+#| fig-width: 9
+#| fig-height: 6
+
+person_means |>
+  pivot_longer(names(outcome_labels), names_to = "measure", values_to = "value") |>
+  mutate(measure = factor(outcome_labels[measure], levels = outcome_labels)) |>
+  pivot_longer(
+    c(demo_ai_school_work, demo_ai_personal, demo_ai_health),
+    names_to = "question", values_to = "level"
+  ) |>
+  mutate(
+    question = factor(ai_question_labels[question], levels = ai_question_labels),
+    level = factor(level, levels = c(ai_levels, "No", "Not sure", "Yes"))
+  ) |>
+  ggplot(aes(x = level, y = value)) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.4) +
+  stat_summary(fun.data = mean_cl_normal, colour = "black", size = 0.4) +
+  facet_grid(rows = vars(measure), cols = vars(question), scales = "free_x", space = "free_x") +
+  scale_x_discrete(labels = \(x) str_wrap(x, 10)) +
+  labs(x = NULL, y = "Participant's mean rating (1–5)")
+```
+
+Personal AI use and having used AI for one's own health overlap (see the
+predictor correlations above). A joint linear model of each outcome on
+personal AI use (0–4), AI-for-health (Yes = 1, No = 0) and age range (1–5)
+shows whether they are associated with ratings independently of one another
+(*n* excludes "Not sure").
+
+```{r}
+#| label: demo-ai-joint
+
+demo_joint <- map(names(outcome_labels), \(y) {
+  lm(reformulate(c("ai_personal", "ai_health_yes", "age"), y), data = person_means) |>
+    tidy(conf.int = TRUE) |>
+    mutate(measure = outcome_labels[[y]], n = nrow(filter(person_means, !is.na(ai_health_yes))), .before = 1)
+}) |>
+  list_rbind() |>
+  filter(term != "(Intercept)") |>
+  select(measure, n, term, estimate, std.error, conf.low, conf.high, p.value)
+
+demo_joint |>
+  mutate(across(where(is.double), \(x) round(x, 3)))
+```
+
+### Other demographics
+
+```{r}
+#| label: demo-other
+
+kruskal_p <- \(y, group) {
+  d <- filter(person_means, !is.na(.data[[group]]))
+  tibble(
+    n = nrow(d),
+    estimate = NA_real_, conf_low = NA_real_, conf_high = NA_real_,
+    p = kruskal.test(d[[y]], factor(d[[group]]))$p.value
+  )
+}
+
+demo_other <- bind_rows(
+  tibble(predictor = "Age range", test = "Spearman rho", measure = names(outcome_labels)) |>
+    mutate(res = map(measure, \(y) spearman_ci(person_means$age, person_means[[y]]))),
+  tibble(predictor = "Gender", test = "Woman − Man (Welch)", measure = names(outcome_labels)) |>
+    mutate(res = map(measure, \(y) welch_diff(person_means, y, "demo_gender", c("Man", "Woman")))),
+  tibble(predictor = "Role", test = "Kruskal–Wallis", measure = names(outcome_labels)) |>
+    mutate(res = map(measure, \(y) kruskal_p(y, "demo_role"))),
+  tibble(predictor = "Field", test = "Kruskal–Wallis", measure = names(outcome_labels)) |>
+    mutate(res = map(measure, \(y) kruskal_p(y, "demo_field_cat")))
+) |>
+  unnest(res) |>
+  mutate(
+    measure = factor(outcome_labels[measure], levels = outcome_labels),
+    p_holm = p.adjust(p, "holm")
+  )
+
+demo_other |>
+  mutate(across(where(is.double), \(x) round(x, 3)))
+
+# Mean ratings by age range
+person_means |>
+  mutate(demo_age = factor(demo_age, levels = age_levels)) |>
+  summarise(n = n(), across(names(outcome_labels), \(x) round(mean(x), 2)), .by = demo_age) |>
+  arrange(demo_age)
+```
+
+These associations are between-person and correlational, from a small
+convenience sample. Several groups are very small, and many tests were run,
+so results that do not survive Holm correction should be treated as leads
+for future work rather than findings.
+
 ## Assumption checks
 
 Residuals from the linear mixed models. Satisfaction takes only five values,
@@ -1454,9 +1694,20 @@ write_rds(
 f2 <- \(x) format(round(x, 2), nsmall = 2)
 fp <- \(p) if_else(p < .001, "< .001", paste("=", format(round(p, 3), nsmall = 3)))
 
+# Outcomes (lower case) whose p is below .05, as a phrase
+sig_words <- \(measure, p) {
+  m <- str_to_lower(as.character(measure[p < .05]))
+  if (length(m) == 0) "none of the outcomes" else as.character(knitr::combine_words(m))
+}
+
 h1a_neg <- sum(h1a$diff < 0)
 h1a_min_p <- min(h1a$p)
-power_d <- power.t.test(n = 29, power = 0.8, sd = 1, sig.level = 0.05)$delta
+h1a_pos <- h1a |>
+  filter(diff > 0) |>
+  mutate(label = paste(vignette, str_to_lower(measure))) |>
+  pull(label) |>
+  knitr::combine_words()
+power_d <- power.t.test(n = n_per_group, power = 0.8, sd = 1, sig.level = 0.05)$delta
 
 h1b_row <- \(m) filter(h1b, measure == m)
 h1b_text <- \(m) {
@@ -1497,6 +1748,12 @@ n_declined_v <- own_gap_data |>
   count(vignette) |>
   pull(n)
 
+ai_row <- \(pr) filter(ai_tests, predictor == pr)
+age_row <- filter(demo_other, predictor == "Age range")
+other_nonage <- filter(demo_other, predictor != "Age range")
+joint_term <- \(t) filter(demo_joint, term == t)
+personal_means <- filter(ai_level_means, question == "AI use: personal")
+
 acc <- \(cond) filter(check_accuracy, condition == cond)
 h1b_pass_text <- \(m) {
   r <- filter(h1b_pass, measure == m)
@@ -1516,7 +1773,7 @@ h2_text <- \(t) {
   Welch tests are significant (smallest unadjusted p = `r f2(h1a_min_p)`;
   smallest Holm-adjusted p = `r f2(min(h1a$p_holm))`), and the Wilcoxon
   tests agree. `r h1a_neg` of 9 differences are in the hypothesised direction;
-  the V3 trust and acceptance differences point the other way. With about 29
+  those pointing the other way are `r h1a_pos`. With about `r n_per_group`
   per group, these tests had 80% power only for differences of roughly
   d = `r f2(power_d)`, so moderate effects cannot be ruled out.
 - **H1b (within-person): not supported.** Estimates are all slightly
@@ -1533,7 +1790,7 @@ h2_text <- \(t) {
   the within-person effects are smaller than `r tost_min_text`; at a bound of
   ±0.25 points, equivalence holds for
   `r sum(tost_quarter$equivalent)` of 3 outcomes
-  (`r paste(str_to_lower(tost_quarter$measure[tost_quarter$equivalent]), collapse = " and ")`).
+  (`r knitr::combine_words(str_to_lower(tost_quarter$measure[tost_quarter$equivalent]))`).
   Whether this counts as negligible depends on the smallest effect of interest,
   which was not pre-specified. There is no evidence of carryover from the
   previous vignette's condition (p = `r f2(min(carry_prev$p.value))` to
@@ -1577,20 +1834,22 @@ h2_text <- \(t) {
   so an added effect of the decision can be neither confirmed nor ruled out.
 - **Exploratory: is Not asked closer to consenters than to decliners?** At
   the group level, the Not asked–Declined gap exceeds the Not
-  asked–Consented gap by `r rng(abs_group$estimate)` points, but not
-  significantly after Holm correction (unadjusted p =
-  `r f2(min(abs_group$p))`–`r f2(max(abs_group$p))`; Holm p ≥
-  `r f2(min(abs_group$p_holm))`). Relative to each participant's own Not asked
+  asked–Consented gap by `r rng(abs_group$estimate)` points (unadjusted p =
+  `r sprintf("%.3f", min(abs_group$p))`–`r sprintf("%.3f", max(abs_group$p))`;
+  Holm p = `r sprintf("%.3f", min(abs_group$p_holm))`–`r sprintf("%.3f", max(abs_group$p_holm))`,
+  significant after Holm for `r sig_words(abs_group$measure, abs_group$p_holm)`).
+  Relative to each participant's own Not asked
   ratings, consenters rate `r rng(own_cons$estimate)` points higher and
   decliners `r rng(-own_decl$estimate)` points lower, so the two gaps are of
   similar size (absolute-gap difference `r rng(abs_own$estimate)`, all
-  p ≥ `r f2(min(abs_own$p))`). The signed difference between them
-  (`r rng(-own_signed$estimate)` points, Holm p ≤
-  `r sprintf("%.3f", max(own_signed$p_holm))`) shows that ratings in the vignette where a
-  participant declined are lower relative to their own baseline than ratings
-  where they consented, which the person-level consent-rate analysis did not
-  detect. This is still an association with a self-chosen decision, and it is
-  fragile (next point).
+  p ≥ `r f2(min(abs_own$p))`). So the larger group-level gap to decliners
+  mostly reflects decliners being lower raters in general. Ratings in a
+  vignette where the participant declined are lower relative to their own
+  baseline than ratings where they consented, by `r rng(-own_signed$estimate)`
+  points (Holm p = `r sprintf("%.3f", min(own_signed$p_holm))`–`r sprintf("%.3f", max(own_signed$p_holm))`,
+  significant after Holm for `r sig_words(own_signed$measure, own_signed$p_holm)`).
+  This is an association with a self-chosen decision, and it is fragile (next
+  point).
 - **Exploratory: is the own-baseline decline effect concentrated in V3?**
   There is no evidence that it differs by vignette (decision × vignette
   p = `r f2(min(own_v_int$p))`–`r f2(max(own_v_int$p))`, unadjusted). In V3,
@@ -1598,8 +1857,8 @@ h2_text <- \(t) {
   consented ratings (relative to own baseline), compared with
   `r rng(-v_dc("V1–V2 average")$estimate)` on average in V1–V2. But this test
   has almost no power (`r paste(n_declined_v, collapse = ", ")` "Declined
-  both" ratings in V1–V3), and the significant result does lean on V3 and on
-  a few people. Without the V3 "Declined both" ratings, the gap keeps its
+  both" ratings in V1–V3), and the result does lean on V3 and on a few
+  people. Without the V3 "Declined both" ratings, the gap keeps its
   direction (`r rng(-sens("Without V3 Declined-both ratings")$estimate)`
   points lower) but is not significant for any outcome
   (p = `r f2(min(sens("Without V3 Declined-both ratings")$p))`–`r f2(max(sens("Without V3 Declined-both ratings")$p))`).
@@ -1611,7 +1870,38 @@ h2_text <- \(t) {
   requests in one vignette, `r filter(switcher_declines, vignette == "V3")$participants`
   did so in V3. Weighting all observations equally (no random intercept)
   gives a gap of `r rng(-sens("No random intercept (CR1 SEs)")$estimate)`
-  points, significant only for
-  `r paste(str_to_lower(sens("No random intercept (CR1 SEs)")$measure[sens("No random intercept (CR1 SEs)")$p < .05]), collapse = " and ")`.
+  points, significant for
+  `r sig_words(sens("No random intercept (CR1 SEs)")$measure, sens("No random intercept (CR1 SEs)")$p)`.
   The vignette-specific association is therefore weak evidence, resting
   mainly on a handful of participants who declined in V3.
+- **Exploratory: demographics and average ratings.** Participants who use
+  AI more for personal purposes rated MedHelper higher overall
+  (ρ = `r rng(ai_row("AI use: personal")$estimate)`; Holm p =
+  `r sprintf("%.3f", min(ai_row("AI use: personal")$p_holm))`–`r sprintf("%.3f", max(ai_row("AI use: personal")$p_holm))`,
+  significant after Holm for
+  `r sig_words(ai_row("AI use: personal")$measure, ai_row("AI use: personal")$p_holm)`),
+  but not as a steady increase.
+  Weekly users rated highest (trust
+  `r f2(filter(personal_means, level == "Weekly")$trust_score)`), with daily
+  users (`r f2(filter(personal_means, level == "Daily")$trust_score)`) closer
+  to those who never use AI personally
+  (`r f2(filter(personal_means, level == "Never")$trust_score)`). AI use for
+  school or work was unrelated to ratings
+  (ρ = `r rng(ai_row("AI use: school or work")$estimate)`, all p ≥
+  `r f2(min(ai_row("AI use: school or work")$p))`). Participants who had used
+  AI for their own health rated MedHelper `r rng(ai_row("Used AI for own health")$estimate)`
+  points higher than those who had not (unadjusted p =
+  `r sprintf("%.3f", min(ai_row("Used AI for own health")$p))`–`r sprintf("%.3f", max(ai_row("Used AI for own health")$p))`;
+  significant after Holm for
+  `r sig_words(ai_row("Used AI for own health")$measure, ai_row("Used AI for own health")$p_holm)`).
+  Personal AI use and AI-for-health overlap, and in a joint model with age
+  neither is significant for any outcome (all p ≥
+  `r sprintf("%.3f", min(filter(demo_joint, term != "age")$p.value))`), so the
+  data cannot separate them. Age showed only a weak positive trend
+  (ρ = `r rng(age_row$estimate)`, unadjusted p =
+  `r sprintf("%.3f", min(age_row$p))`–`r sprintf("%.3f", max(age_row$p))`), and
+  was not associated with ratings in the joint model (all p ≥
+  `r sprintf("%.3f", min(joint_term("age")$p.value))`).
+  Gender, role and field were unrelated to ratings (all p ≥
+  `r f2(min(other_nonage$p))`). These are between-person correlations from a
+  small sample and should be treated as leads, not findings.

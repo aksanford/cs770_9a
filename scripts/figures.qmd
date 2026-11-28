@@ -129,7 +129,7 @@ save_figure(fig1, "figure1_h1_within", width = 6.5, height = 5.5)
 **Suggested caption.** *Figure 1. Trust, Acceptance, and Satisfaction When
 Participants Were or Were Not Asked for Consent.* (A) Thin lines show each
 participant's mean rating in vignettes in which they were asked for consent
-and in which they were not (*N* = 58). Black points and error bars show the
+and in which they were not (*N* = `r n_distinct(res$mm_data$ResponseId)`). Black points and error bars show the
 mean across participants and its 95% CI. (B) Within-participant effect of not
 being asked (Not asked − Asked) from linear mixed models controlling for
 vignette. Thin bars are 95% CIs and thick bars are 90% CIs (used for the
@@ -193,7 +193,7 @@ save_figure(fig2, "figure2_h2_satisfaction", width = 6.5, height = 3.2)
 **Suggested caption.** *Figure 2. Within- and Between-Participant Associations
 of Trust and Acceptance With Satisfaction.* Unstandardized fixed-effect
 estimates and 95% CIs from linear mixed models predicting satisfaction
-(*N* = 174 observations from 58 participants), controlling for condition and
+(*N* = `r nrow(res$mm_data)` observations from `r n_distinct(res$mm_data$ResponseId)` participants), controlling for condition and
 vignette, with a random intercept for participant. Within-participant
 components are deviations from the participant's mean across vignettes;
 between-participant components are participant means. Open points show
@@ -272,7 +272,7 @@ vignettes in which participants were not asked for consent and, among
 vignettes in which they were asked, by their response to the two consent
 requests (consented to both, consented to one [mixed], declined both).
 Means are adjusted for vignette, and CIs use cluster-robust standard errors
-by participant (174 observations from 58 participants). Grey points are
+by participant (`r nrow(res$mm_data)` observations from `r n_distinct(res$mm_data$ResponseId)` participants). Grey points are
 individual ratings, jittered to reduce overlap. The dashed line marks the Not
 asked mean. Consent responses were chosen by participants, so differences
 between groups are correlational.

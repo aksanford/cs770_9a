@@ -135,11 +135,18 @@ consent requests (`reply1` and `reply2`); both are empty in condition B. Each
 request gets its own status column: `{v}_status1` from `reply1` and
 `{v}_status2` from `reply2`.
 
+Qualtrics assigns the condition sequence at the start of the survey, so
+respondents who quit before a vignette still have a condition for it. A
+condition B status is therefore only set when the vignette was answered (its
+satisfaction item is non-missing); otherwise the status is `NA` and the
+respondent is excluded from the analysis panel downstream.
+
 ```{r}
 #| label: consent-status
 
 for (v in paste0("v", 1:3)) {
   cond <- paste0("cond_", v)
+  answered <- paste0(v, "_satisfaction")
 
   for (k in 1:2) {
     reply <- paste0(v, "_reply", k)
@@ -147,7 +154,7 @@ for (v in paste0("v", 1:3)) {
     data <- data |>
       mutate(
         "{v}_status{k}" := case_when(
-          .data[[cond]] == "B" ~ "Was not asked for consent",
+          .data[[cond]] == "B" & !is.na(.data[[answered]]) ~ "Was not asked for consent",
           .data[[cond]] == "A" & str_starts(.data[[reply]], "Yes") ~ "Consented to MedHelper",
           .data[[cond]] == "A" & str_starts(.data[[reply]], "No") ~ "Did not consent to MedHelper"
         )
@@ -201,7 +208,7 @@ data <- data |>
       str_detect(field_lower, "engin|\\bece\\b|computer|software") ~ "Engineering / CS",
       str_detect(
         field_lower,
-        "epidemiology|public health|surgery|health services|speech|communication sciences"
+        "epidemiology|public health|surgery|health services|speech|communication sciences|ophthalm|medicine"
       ) ~ "Health sciences",
       str_detect(field_lower, "biolog|biotech|animal") ~ "Life sciences",
       str_detect(field_lower, "sociolog|social work") ~ "Social sciences",

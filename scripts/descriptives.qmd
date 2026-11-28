@@ -483,7 +483,7 @@ The wide table shows Pearson / Spearman.
 ### By vignette and condition
 
 Within each vignette, the Asked and Not asked groups are different
-participants, so the two correlations are independent. Cells have about 29
+participants, so the two correlations are independent. Cells have about 32
 participants, so the CIs are wide and a difference between conditions would
 need to be large to be distinguishable.
 
@@ -577,7 +577,7 @@ in V1, not asked in V2, asked in V3). Within an order, every participant gets
 the same vignette/condition combinations, so within-person variation reflects
 the same sequence of changes for everyone in that group.
 
-Each order has only about 9–11 participants (df ≈ 2k − 1 ≈ 17–21), so these
+Each order has only about 10–12 participants (df ≈ 2k − 1 ≈ 19–23), so these
 CIs are wide. Treat differences between orders as descriptive only.
 
 ```{r}
