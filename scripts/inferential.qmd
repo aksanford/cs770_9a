@@ -29,6 +29,7 @@ asked (condition A).
 | H1b follow-up | Does the condition effect differ across vignettes? | H1b model plus a condition × vignette interaction |
 | H1b follow-up | Are the within-person effects negligible? | Equivalence tests (TOST) on the H1b estimates |
 | H1b follow-up | Does the previous vignette's condition carry over? | H1b model on V2–V3 with the previous vignette's condition added |
+| Manipulation check | Did participants notice whether MedHelper asked? Does H1b change among those who did? | Check accuracy by condition; H1b model on observations with a correct check answer |
 | H2 | Do trust and acceptance predict satisfaction? | Linear mixed model with trust and acceptance split into within- and between-person parts |
 | Exploratory | Among Asked vignettes, do ratings differ by consent decision? | Mixed model with consent decision (consented to both / mixed / declined both), plus a check of the same participants' Not asked ratings |
 | Exploratory | Is the decision gap larger in Asked than Not asked vignettes? | Mixed model with participant consent rate × condition |
@@ -453,6 +454,116 @@ imap(fit_carry, \(m, nm) {
   list_rbind() |>
   mutate(across(where(is.double), \(x) round(x, 3)))
 ```
+
+## Manipulation check
+
+After each vignette, participants were asked whether MedHelper had asked their
+permission before acting (yes / no / don't remember). An answer is counted as
+correct when it matches the condition: "Yes, it asked first" in Asked
+vignettes and "No, it acted without asking" in Not asked vignettes.
+
+```{r}
+#| label: manip-check
+
+check_data <- mm_data |>
+  left_join(
+    panel |>
+      pivot_vignettes_long() |>
+      mutate(vignette = factor(vignette, labels = paste0("V", 1:3))) |>
+      select(ResponseId, vignette, check),
+    by = join_by(ResponseId, vignette)
+  ) |>
+  mutate(
+    check_correct = case_when(
+      condition == "Asked" ~ check == "Yes, it asked first",
+      condition == "Not asked" ~ check == "No, it acted without asking"
+    )
+  )
+
+check_data |>
+  count(condition, vignette, check) |>
+  pivot_wider(names_from = check, values_from = n, values_fill = 0)
+
+check_accuracy <- check_data |>
+  summarise(
+    n = n(),
+    correct = sum(check_correct),
+    pct_correct = round(100 * correct / n, 1),
+    .by = condition
+  )
+
+check_accuracy
+```
+
+Mean ratings in each condition by manipulation-check answer (descriptive):
+
+```{r}
+#| label: manip-check-ratings
+
+check_data |>
+  summarise(
+    n = n(),
+    across(names(outcome_labels), \(x) round(mean(x), 2)),
+    .by = c(condition, check)
+  ) |>
+  arrange(condition, check)
+```
+
+### H1b restricted to observations that passed the check
+
+The H1b model is refitted using only observations with a correct check
+answer. `not_asked_pm` and `not_asked_w` are recomputed from the retained
+observations, so participants whose retained vignettes are all in one
+condition contribute only to the between-person term. Holm correction is
+applied across the three outcomes.
+
+```{r}
+#| label: h1b-manip
+
+mm_pass <- check_data |>
+  filter(check_correct) |>
+  mutate(not_asked_pm = mean(not_asked), .by = ResponseId) |>
+  mutate(not_asked_w = not_asked - not_asked_pm)
+
+mm_pass_n <- mm_pass |>
+  summarise(n_obs = n(), both_conditions = n_distinct(condition) == 2, .by = ResponseId) |>
+  summarise(
+    observations = sum(n_obs),
+    participants = n(),
+    participants_both_conditions = sum(both_conditions)
+  )
+
+mm_pass_n
+
+mm_pass |>
+  count(vignette, condition) |>
+  pivot_wider(names_from = condition, values_from = n)
+
+fit_cond_pass <- map(names(outcome_labels), \(y) {
+  lmer(
+    reformulate(c("not_asked_w", "not_asked_pm", "vignette", "(1 | ResponseId)"), y),
+    data = mm_pass
+  )
+}) |>
+  set_names(outcome_labels)
+
+h1b_pass <- imap(fit_cond_pass, \(m, nm) {
+  broom.mixed::tidy(m, effects = "fixed", conf.int = TRUE) |>
+    mutate(measure = nm, singular = isSingular(m), .before = 1)
+}) |>
+  list_rbind() |>
+  filter(term == "not_asked_w") |>
+  mutate(p_holm = p.adjust(p.value, "holm")) |>
+  select(measure, estimate, std.error, conf.low, conf.high, df, statistic,
+         p.value, p_holm, singular)
+
+h1b_pass |>
+  mutate(across(where(is.double), \(x) round(x, 3)))
+```
+
+Restricting to correct answers is not a randomised comparison: participants
+who noticed that MedHelper acted without asking may differ from those who did
+not. This is a sensitivity check on H1b, not a replacement for it.
 
 ## H2: Do trust and acceptance predict satisfaction?
 
@@ -1386,6 +1497,14 @@ n_declined_v <- own_gap_data |>
   count(vignette) |>
   pull(n)
 
+acc <- \(cond) filter(check_accuracy, condition == cond)
+h1b_pass_text <- \(m) {
+  r <- filter(h1b_pass, measure == m)
+  glue::glue(
+    "{str_to_lower(m)} b = {f2(r$estimate)} [{f2(r$conf.low)}, {f2(r$conf.high)}], p {fp(r$p.value)}"
+  )
+}
+
 h2_both <- h2 |> filter(model == "Both")
 h2_text <- \(t) {
   r <- filter(h2_both, term == t)
@@ -1419,6 +1538,18 @@ h2_text <- \(t) {
   which was not pre-specified. There is no evidence of carryover from the
   previous vignette's condition (p = `r f2(min(carry_prev$p.value))` to
   `r f2(max(carry_prev$p.value))`).
+- **Manipulation check: weak for Not asked.** In Asked vignettes,
+  `r acc("Asked")$correct` of `r acc("Asked")$n` answers
+  (`r acc("Asked")$pct_correct`%) correctly said MedHelper asked first. In Not
+  asked vignettes, only `r acc("Not asked")$correct` of `r acc("Not asked")$n`
+  (`r acc("Not asked")$pct_correct`%) correctly said it acted without asking.
+  Restricted to observations with a correct answer
+  (`r mm_pass_n$observations` observations, `r mm_pass_n$participants_both_conditions`
+  participants with both conditions), the within-person estimates are
+  `r h1b_pass_text("Trust")`; `r h1b_pass_text("Acceptance")`;
+  `r h1b_pass_text("Satisfaction")`. Many participants did not register that
+  they had not been asked, so the H1 null results may partly reflect a weak
+  manipulation rather than indifference to being asked.
 - **H2 (trust and acceptance predicting satisfaction): supported, mainly
   through acceptance.** In the joint model, within-person changes in both
   trust (`r h2_text("trust_w")`) and acceptance (`r h2_text("accept_w")`)

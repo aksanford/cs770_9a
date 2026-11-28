@@ -95,9 +95,10 @@ observation.
 **Software.** Analyses were conducted in R (Version 4.5.2; R Core Team, 2025)
 using lme4 (Version 2.0.6; Bates et al., 2015) with Satterthwaite degrees of
 freedom from lmerTest (Version 3.2.1; Kuznetsova et al., 2017), emmeans
-(Version 2.0.4; Lenth, 2026), effectsize (Version 1.0.3; Ben-Shachar et al.,
-2020), performance (Version 0.17.1; Lüdecke et al., 2021), and ordinal
-(Version 2026.7.26; Christensen, 2026). Figures were created with ggplot2
+(Version 2.0.4; Lenth & Piaskowski, 2026), effectsize (Version 1.0.3;
+Ben-Shachar et al., 2020), performance (Version 0.17.1; Lüdecke et al.,
+2021), and ordinal (Version 2026.7-26; Christensen, 2026). Figures were
+created with ggplot2
 (Wickham, 2016).
 
 ## Results
@@ -328,8 +329,9 @@ References to add to the reference list (verify details):
 - Ben-Shachar, M. S., Lüdecke, D., & Makowski, D. (2020). effectsize:
   Estimation of effect size indices and standardized parameters. Journal of
   Open Source Software, 5(56), 2815.
-- Lenth, R. V. (2026). emmeans: Estimated marginal means, aka least-squares
-  means (R package version 2.0.4) [Computer software].
+- Lenth, R. V., & Piaskowski, J. (2026). emmeans: Estimated marginal means,
+  aka least-squares means (R package version 2.0.4) [Computer software].
+  https://doi.org/10.32614/CRAN.package.emmeans
 - Lüdecke, D., Ben-Shachar, M. S., Patil, I., Waggoner, P., & Makowski, D.
   (2021). performance: An R package for assessment, comparison and testing of
   statistical models. Journal of Open Source Software, 6(60), 3139.
@@ -339,7 +341,7 @@ References to add to the reference list (verify details):
 - Bates, D., Mächler, M., Bolker, B., & Walker, S. (2015). Fitting linear
   mixed-effects models using lme4. Journal of Statistical Software, 67(1), 1–48.
 - Christensen, R. H. B. (2026). ordinal: Regression models for ordinal data
-  (R package version 2026.7.26) [Computer software].
+  (R package version 2026.7-26) [Computer software].
 - Enders, C. K., & Tofighi, D. (2007). Centering predictor variables in
   cross-sectional multilevel models: A new look at an old issue.
   Psychological Methods, 12(2), 121–138.
