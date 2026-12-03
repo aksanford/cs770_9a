@@ -3,10 +3,15 @@ title: "Manuscript Figures"
 format: html
 ---
 
-Publication figures for H1 (within-person condition effects) and H2 (trust and
-acceptance predicting satisfaction). Model results come from
-`inferential.qmd`, which must be rendered first. Figures are written to
-`figures/` as vector PDF and 600 dpi PNG at full-page width (6.5 in).
+Publication figures for H1 (within-person condition effects), H2 (trust and
+acceptance predicting satisfaction), consent status, consent decisions by
+request, and the manipulation check. Model results come from
+`inferential.qmd`, which must be rendered first; Figures 1 and 4 are computed
+from the cleaned data. Figures are written to `figures/` as vector PDF and
+600 dpi PNG at full-page width (6.5 in).
+
+Figure numbers and file names follow the order the figures appear in
+`paper/paper.qmd`, not the order of the sections below.
 
 ## Setup
 
@@ -17,9 +22,14 @@ acceptance predicting satisfaction). Model results come from
 
 library(tidyverse)
 library(patchwork)
+source(here::here("scripts", "functions.R"))
 
 res <- read_rds(here::here("output", "inferential_results.rds"))
 outcome_labels <- res$outcome_labels
+
+# Same analysis panel as inferential.qmd: participants who answered a vignette
+panel <- read_csv(here::here("data", "data_clean.csv"), show_col_types = FALSE) |>
+  filter(if_any(matches("^v[1-3]_status1$"), \(x) !is.na(x)))
 
 dir.create(here::here("figures"), showWarnings = FALSE)
 
@@ -54,7 +64,7 @@ save_figure <- function(plot, name, width, height) {
 }
 ```
 
-## Figure 1: Within-participant effect of not being asked for consent
+## Figure 2: Within-participant effect of not being asked for consent
 
 Panel A shows each participant's observed mean rating in the vignettes where
 they were asked versus not asked (thin lines), with the mean across
@@ -123,10 +133,10 @@ fig1 <- fig1a / fig1b +
   plot_annotation(tag_levels = "A")
 
 fig1
-save_figure(fig1, "figure1_h1_within", width = 6.5, height = 5.5)
+save_figure(fig1, "figure2_h1_within", width = 6.5, height = 5.5)
 ```
 
-**Suggested caption.** *Figure 1. Trust, Acceptance, and Satisfaction When
+**Suggested caption.** *Figure 2. Trust, Acceptance, and Satisfaction When
 Participants Were or Were Not Asked for Consent.* (A) Thin lines show each
 participant's mean rating in vignettes in which they were asked for consent
 and in which they were not (*N* = `r n_distinct(res$mm_data$ResponseId)`). Black points and error bars show the
@@ -136,7 +146,7 @@ vignette. Thin bars are 95% CIs and thick bars are 90% CIs (used for the
 equivalence tests). Negative values indicate lower ratings when not asked, the
 hypothesized direction.
 
-## Figure 2: Trust and acceptance as predictors of satisfaction
+## Figure 3: Trust and acceptance as predictors of satisfaction
 
 Fixed-effect estimates from the H2 mixed models, with trust and acceptance
 each split into within-participant (deviation from the participant's own
@@ -187,10 +197,10 @@ fig2 <- ggplot(h2_plot_data, aes(x = estimate, y = y, shape = entry)) +
   theme_apa()
 
 fig2
-save_figure(fig2, "figure2_h2_satisfaction", width = 6.5, height = 3.2)
+save_figure(fig2, "figure3_h2_satisfaction", width = 6.5, height = 3.2)
 ```
 
-**Suggested caption.** *Figure 2. Within- and Between-Participant Associations
+**Suggested caption.** *Figure 3. Within- and Between-Participant Associations
 of Trust and Acceptance With Satisfaction.* Unstandardized fixed-effect
 estimates and 95% CIs from linear mixed models predicting satisfaction
 (*N* = `r nrow(res$mm_data)` observations from `r n_distinct(res$mm_data$ResponseId)` participants), controlling for condition and
@@ -200,7 +210,7 @@ between-participant components are participant means. Open points show
 estimates with trust or acceptance entered alone; filled points show estimates
 with both entered together.
 
-## Figure 3: Ratings by consent status (exploratory)
+## Figure 5: Ratings by consent status (exploratory)
 
 Group-level means for each consent status, adjusted for vignette, with 95% CIs
 from cluster-robust standard errors (by participant). Grey points are
@@ -263,10 +273,10 @@ fig3 <- ggplot(res$status_means, aes(x = status, y = mean)) +
   theme_apa(base_size = 9)
 
 fig3
-save_figure(fig3, "figure3_status_means", width = 6.5, height = 3.6)
+save_figure(fig3, "figure5_status_means", width = 6.5, height = 3.6)
 ```
 
-**Suggested caption.** *Figure 3. Trust, Acceptance, and Satisfaction by
+**Suggested caption.** *Figure 5. Trust, Acceptance, and Satisfaction by
 Consent Status.* Black points and error bars show means and 95% CIs for
 vignettes in which participants were not asked for consent and, among
 vignettes in which they were asked, by their response to the two consent
@@ -276,3 +286,212 @@ by participant (`r nrow(res$mm_data)` observations from `r n_distinct(res$mm_dat
 individual ratings, jittered to reduce overlap. The dashed line marks the Not
 asked mean. Consent responses were chosen by participants, so differences
 between groups are correlational.
+
+## Figure 4: Consent decisions by request
+
+Share of participants who declined each of MedHelper's six consent requests,
+among those asked in that vignette, with Wilson 95% CIs. Each participant
+answers a given request once, so these are independent proportions.
+
+```{r}
+#| label: fig4-data
+
+# Short descriptions of the action each request asked permission for
+request_labels <- tribble(
+  ~vignette, ~request, ~action,
+  1, 1, "Review allergies and medications",
+  1, 2, "Review visit notes and test results",
+  2, 1, "Record and transcribe the exam",
+  2, 2, "Write the visit summary",
+  3, 1, "Send summary to specialist",
+  3, 2, "Draft a prescription"
+)
+
+stage_labels <- c("1" = "Check-in", "2" = "Examination", "3" = "Follow-up")
+
+# Wilson score interval for a binomial proportion
+wilson <- function(x, n, level = 0.95) {
+  z <- qnorm(1 - (1 - level) / 2)
+  p <- x / n
+  centre <- (p + z^2 / (2 * n)) / (1 + z^2 / n)
+  half <- z * sqrt(p * (1 - p) / n + z^2 / (4 * n^2)) / (1 + z^2 / n)
+  tibble(conf_low = centre - half, conf_high = centre + half)
+}
+
+declines <- panel |>
+  pivot_vignettes_long() |>
+  pivot_longer(c(status1, status2), names_to = "request", values_to = "status") |>
+  filter(status != "Was not asked for consent") |>
+  mutate(request = parse_number(request)) |>
+  summarise(
+    n = n(),
+    declined = sum(status == "Did not consent to MedHelper"),
+    .by = c(vignette, request)
+  ) |>
+  mutate(pct = declined / n, wilson(declined, n)) |>
+  left_join(request_labels, by = join_by(vignette, request)) |>
+  mutate(
+    stage = factor(stage_labels[as.character(vignette)], levels = stage_labels),
+    action = fct_rev(fct_inorder(action))
+  ) |>
+  arrange(vignette, request)
+
+declines |>
+  mutate(across(c(pct, conf_low, conf_high), \(x) round(100 * x, 1)))
+```
+
+```{r}
+#| label: fig4
+#| fig-width: 6.5
+#| fig-height: 3.2
+
+fig4 <- ggplot(declines, aes(x = pct, y = action)) +
+  geom_col(aes(fill = vignette == 3 & request == 2), width = 0.65) +
+  geom_errorbar(
+    aes(xmin = conf_low, xmax = conf_high),
+    width = 0.2, linewidth = 0.4, orientation = "y"
+  ) +
+  geom_text(
+    aes(x = conf_high, label = paste0(declined, "/", n)),
+    hjust = -0.25, size = 3
+  ) +
+  facet_grid(rows = vars(stage), scales = "free_y", space = "free_y", switch = "y") +
+  scale_fill_manual(values = c(`FALSE` = "grey70", `TRUE` = "grey25"), guide = "none") +
+  scale_x_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 1),
+    breaks = seq(0, 1, 0.25),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(x = "Participants who declined the request (95% CI)", y = NULL) +
+  theme_apa(base_size = 9) +
+  theme(
+    strip.placement = "outside",
+    strip.text.y.left = element_text(angle = 0, hjust = 1, face = "bold"),
+    panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.3)
+  )
+
+fig4
+save_figure(fig4, "figure4_consent_declines", width = 6.5, height = 3.2)
+```
+
+**Suggested caption.** *Figure 4. Proportion of Participants Declining Each
+Consent Request.* Bars show the percentage of participants in the Asked
+condition who declined each of MedHelper's consent requests, with Wilson 95%
+CIs; labels give the number who declined out of the number asked. The request
+to draft a prescription (dark bar) was declined far more often than the
+requests to handle information.
+
+## Figure 1: Ratings by manipulation-check answer
+
+Mean ratings in Asked vignettes where participants correctly recalled being
+asked, and in Not asked vignettes split by what participants recalled.
+Means and 95% CIs come from a linear model with cluster-robust (CR1) standard
+errors by participant, because each participant contributes up to three
+observations. The three Asked observations with an incorrect or "don't
+remember" answer are omitted.
+
+```{r}
+#| label: fig5-data
+
+check_groups <- c(
+  "Asked (recalled being asked)",
+  "Not asked: recalled no request",
+  "Not asked: recalled being asked",
+  "Not asked: didn't remember"
+)
+
+check_long <- panel |>
+  pivot_vignettes_long() |>
+  mutate(
+    condition = if_else(status1 == "Was not asked for consent", "Not asked", "Asked"),
+    group = case_when(
+      condition == "Asked" & check == "Yes, it asked first" ~ check_groups[1],
+      condition == "Not asked" & check == "No, it acted without asking" ~ check_groups[2],
+      condition == "Not asked" & check == "Yes, it asked first" ~ check_groups[3],
+      condition == "Not asked" & check == "I don't remember" ~ check_groups[4]
+    ),
+    group = factor(group, levels = check_groups)
+  ) |>
+  filter(!is.na(group)) |>
+  pivot_longer(names(outcome_labels), names_to = "measure", values_to = "value") |>
+  mutate(measure = factor(outcome_labels[measure], levels = outcome_labels))
+
+n_check_clusters <- n_distinct(check_long$ResponseId)
+
+check_means <- check_long |>
+  nest(.by = measure) |>
+  mutate(
+    est = map(data, \(d) {
+      m <- lm(value ~ group, data = d)
+      V <- sandwich::vcovCL(m, cluster = ~ ResponseId, type = "HC1")
+      emmeans::emmeans(m, ~ group, vcov. = V, df = n_check_clusters - 1) |>
+        summary() |>
+        as_tibble()
+    })
+  ) |>
+  select(-data) |>
+  unnest(est) |>
+  transmute(measure, group, mean = emmean, conf_low = lower.CL, conf_high = upper.CL)
+
+check_counts <- check_long |>
+  distinct(ResponseId, vignette, group) |>
+  count(group)
+
+check_means |>
+  left_join(check_counts, by = join_by(group)) |>
+  mutate(across(where(is.double), \(x) round(x, 2)))
+```
+
+```{r}
+#| label: fig5
+#| fig-width: 6.5
+#| fig-height: 2.8
+
+group_axis_labels <- check_counts |>
+  mutate(label = paste0(group, " (n = ", n, ")")) |>
+  select(group, label) |>
+  deframe()
+
+asked_ref <- check_means |>
+  filter(group == check_groups[1]) |>
+  select(measure, mean)
+
+set.seed(6317)
+
+# Groups run down the y-axis so their labels are printed once, on the left
+fig5 <- ggplot(check_means, aes(x = mean, y = fct_rev(group))) +
+  geom_vline(
+    data = asked_ref,
+    aes(xintercept = mean),
+    linetype = "dashed", linewidth = 0.4, colour = "grey40"
+  ) +
+  geom_jitter(
+    data = check_long,
+    aes(x = value),
+    width = 0.06, height = 0.15, size = 0.6, colour = "grey75"
+  ) +
+  geom_errorbar(
+    aes(xmin = conf_low, xmax = conf_high),
+    width = 0.2, linewidth = 0.6, orientation = "y"
+  ) +
+  geom_point(size = 2.2) +
+  facet_wrap(vars(measure)) +
+  scale_y_discrete(labels = group_axis_labels) +
+  scale_x_continuous(limits = c(0.9, 5.1), breaks = 1:5) +
+  labs(x = "Rating (1–5)", y = NULL) +
+  theme_apa(base_size = 9)
+
+fig5
+save_figure(fig5, "figure1_manipulation_check", width = 6.5, height = 2.8)
+```
+
+**Suggested caption.** *Figure 1. Ratings by What Participants Recalled About
+Being Asked.* Black points and error bars show means and 95% CIs (cluster-robust
+standard errors by participant) for Asked vignettes in which participants
+correctly recalled being asked, and for Not asked vignettes grouped by whether
+participants recalled that MedHelper acted without asking, believed it had
+asked, or did not remember. Grey points are individual ratings, jittered to
+reduce overlap. The dashed vertical line marks the Asked mean. Recall was measured
+after the ratings and groups are self-selected, so differences between them
+are correlational.

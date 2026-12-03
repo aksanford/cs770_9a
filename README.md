@@ -22,8 +22,9 @@ In an online vignette study, 64 participants followed a patient through three st
 - Most participants didn't notice MedHelper acting without asking. Only 38% of answers in the not-asked condition later reported it, and those participants rated MedHelper lower when they weren't asked. This subgroup is self-selected.
 - Acceptance, and to a lesser extent trust, predicted satisfaction.
 - Participants who declined consent rated MedHelper lower overall, even in stages where they weren't asked. Declines were concentrated on a request to draft a prescription.
+- Participants who used AI tools in their personal lives, or had used AI for their own health, rated MedHelper more favourably. AI use for school or work was unrelated to ratings.
 
-![Within-participant effect of not being asked for consent](figures/figure1_h1_within.png)
+![Within-participant effect of not being asked for consent](figures/figure2_h1_within.png)
 
 ## Analysis
 
@@ -43,7 +44,6 @@ All analyses are in R:
 | `scripts/inferential.qmd` | Hypothesis tests, equivalence tests, manipulation check and exploratory analyses; saves `output/inferential_results.rds` |
 | `scripts/figures.qmd` | Manuscript figures, saved to `figures/` |
 | `scripts/functions.R` | Shared helper functions |
-| `scripts/results_draft.qmd` | Earlier draft of the Method and Results sections |
 | `paper/paper.qmd` | Full paper draft (renders to `paper/paper.docx`) |
 | `paper/references.bib` | References |
 | `figures/` | Figures in PNG and PDF |

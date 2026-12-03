@@ -29,6 +29,7 @@ asked (condition A).
 | H1b follow-up | Does the condition effect differ across vignettes? | H1b model plus a condition × vignette interaction |
 | H1b follow-up | Are the within-person effects negligible? | Equivalence tests (TOST) on the H1b estimates |
 | H1b follow-up | Does the previous vignette's condition carry over? | H1b model on V2–V3 with the previous vignette's condition added |
+| H1b follow-up | Is combining TAIGHA's trust and distrust subscales justified? | Subscale correlation within each vignette; H1b model on each subscale |
 | Manipulation check | Did participants notice whether MedHelper asked? Does H1b change among those who did? | Check accuracy by condition; H1b model on observations with a correct check answer |
 | H2 | Do trust and acceptance predict satisfaction? | Linear mixed model with trust and acceptance split into within- and between-person parts |
 | Exploratory | Among Asked vignettes, do ratings differ by consent decision? | Mixed model with consent decision (consented to both / mixed / declined both), plus a check of the same participants' Not asked ratings |
@@ -341,8 +342,9 @@ an equivalence bound ±Δ: equivalence is declared at α = .05 when the 90% CI
 lies entirely inside (−Δ, Δ). The tests use the H1b estimates, standard
 errors and Satterthwaite df.
 
-No smallest effect size of interest (SESOI) was pre-specified, so two things are
-reported:
+The smallest effect size of interest (SESOI) is ±0.5 scale points, half the
+distance between adjacent response options. It was chosen after data
+collection (not preregistered), so two further things are reported:
 
 1. The **smallest bound** at which each effect would be declared equivalent
    (the larger absolute end of the 90% CI), in scale points and SD units.
@@ -350,8 +352,8 @@ reported:
    (a quarter and half of one response option) and ±0.2 and ±0.5 SD (Cohen's
    small and medium).
 
-The SESOI should ideally be chosen on substantive grounds before looking at
-these results.
+The paper uses ±0.5 points as the primary bound and ±0.25 points as a
+stricter check.
 
 ```{r}
 #| label: tost
@@ -456,6 +458,58 @@ imap(fit_carry, \(m, nm) {
   tibble(measure = nm, F = a[["F value"]], den_df = a[["DenDF"]], p = a[["Pr(>F)"]])
 }) |>
   list_rbind() |>
+  mutate(across(where(is.double), \(x) round(x, 3)))
+```
+
+### Trust and distrust subscales
+
+The trust score combines TAIGHA's trust and distrust subscales (distrust
+reverse-coded), although the scale was designed to score them separately.
+Two checks support combining them: how strongly the subscales correlate
+within each vignette, and whether H1b reaches the same conclusion for each
+subscale on its own. Distrust is scored in its original direction (higher =
+more distrust), so a **positive** distrust estimate is in the hypothesised
+direction. Holm correction is applied across the two subscale models.
+
+```{r}
+#| label: trust-subscales
+
+sub_data <- mm_data |>
+  left_join(
+    panel |>
+      pivot_vignettes_long() |>
+      mutate(vignette = factor(vignette, labels = paste0("V", 1:3))) |>
+      select(ResponseId, vignette, trust_sub, distrust_sub),
+    by = join_by(ResponseId, vignette)
+  )
+
+sub_cor <- sub_data |>
+  summarise(n = n(), r = cor(trust_sub, distrust_sub), .by = vignette)
+
+sub_cor |>
+  mutate(r = round(r, 2))
+
+sub_labels <- c(trust_sub = "Trust subscale", distrust_sub = "Distrust subscale")
+
+fit_sub <- map(names(sub_labels), \(y) {
+  lmer(
+    reformulate(c("not_asked_w", "not_asked_pm", "vignette", "(1 | ResponseId)"), y),
+    data = sub_data
+  )
+}) |>
+  set_names(sub_labels)
+
+h1b_sub <- imap(fit_sub, \(m, nm) {
+  broom.mixed::tidy(m, effects = "fixed", conf.int = TRUE) |>
+    mutate(measure = nm, .before = 1)
+}) |>
+  list_rbind() |>
+  filter(term == "not_asked_w") |>
+  mutate(p_holm = p.adjust(p.value, "holm")) |>
+  select(measure, estimate, std.error, conf.low, conf.high, df, statistic,
+         p.value, p_holm)
+
+h1b_sub |>
   mutate(across(where(is.double), \(x) round(x, 3)))
 ```
 
@@ -1726,6 +1780,8 @@ tost_min_text <- h1b_tost |>
   paste(collapse = ", ")
 tost_quarter <- tost_grid |>
   filter(bound_label == "±0.25 points")
+tost_half <- tost_grid |>
+  filter(bound_label == "±0.5 points")
 carry_prev <- carryover |>
   filter(term == "prev_not_asked")
 
@@ -1753,6 +1809,13 @@ age_row <- filter(demo_other, predictor == "Age range")
 other_nonage <- filter(demo_other, predictor != "Age range")
 joint_term <- \(t) filter(demo_joint, term == t)
 personal_means <- filter(ai_level_means, question == "AI use: personal")
+
+h1b_sub_text <- \(m) {
+  r <- filter(h1b_sub, measure == m)
+  glue::glue(
+    "{str_to_lower(m)} b = {f2(r$estimate)} [{f2(r$conf.low)}, {f2(r$conf.high)}], p {fp(r$p.value)}"
+  )
+}
 
 acc <- \(cond) filter(check_accuracy, condition == cond)
 h1b_pass_text <- \(m) {
@@ -1786,15 +1849,22 @@ h2_text <- \(t) {
 - **H1b follow-ups.** The condition effect does not differ significantly
   across vignettes (strongest interaction: `r str_to_lower(int_min$measure)`,
   F(`r int_min$num_df`, `r round(int_min$den_df)`) = `r f2(int_min$F)`,
-  p `r fp(int_min$p)`, Holm p `r fp(int_min$p_holm)`). Equivalence tests show
-  the within-person effects are smaller than `r tost_min_text`; at a bound of
-  ±0.25 points, equivalence holds for
+  p `r fp(int_min$p)`, Holm p `r fp(int_min$p_holm)`). At the smallest effect
+  of interest, ±0.5 points (half a response option, chosen after data
+  collection), equivalence holds for `r sum(tost_half$equivalent)` of 3
+  outcomes. The effects are smaller than `r tost_min_text`, and even at the
+  stricter ±0.25 points equivalence holds for
   `r sum(tost_quarter$equivalent)` of 3 outcomes
   (`r knitr::combine_words(str_to_lower(tost_quarter$measure[tost_quarter$equivalent]))`).
-  Whether this counts as negligible depends on the smallest effect of interest,
-  which was not pre-specified. There is no evidence of carryover from the
+  There is no evidence of carryover from the
   previous vignette's condition (p = `r f2(min(carry_prev$p.value))` to
   `r f2(max(carry_prev$p.value))`).
+- **Trust subscales.** TAIGHA's trust and distrust subscales correlate
+  r = `r rng(sub_cor$r)` within vignettes, supporting a single combined
+  score. Analysed separately, neither shows a within-person effect of not
+  being asked: `r h1b_sub_text("Trust subscale")`;
+  `r h1b_sub_text("Distrust subscale")` (positive = more distrust when not
+  asked).
 - **Manipulation check: weak for Not asked.** In Asked vignettes,
   `r acc("Asked")$correct` of `r acc("Asked")$n` answers
   (`r acc("Asked")$pct_correct`%) correctly said MedHelper asked first. In Not
