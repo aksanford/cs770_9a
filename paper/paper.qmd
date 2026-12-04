@@ -1,5 +1,5 @@
 ---
-title: "Ask First? Consent Requests from an AI Health Assistant and Their Association with Trust, Acceptance, and Satisfaction"
+title: "An AI Health Assistant That Acted Without Asking Was Rated No Lower, but Most Participants Did Not Notice"
 author:
   - name: Andrew K. Sanford
     affiliations:
@@ -15,28 +15,24 @@ affiliations:
     name: University of Wisconsin–Madison
     department: CS 770 Human-Computer Interaction
 abstract: |
-  AI assistants are increasingly able to act on patients' behalf in
-  healthcare settings, such as reviewing records, recording visits, and
-  drafting messages, which raises the question of when they should ask
-  permission before acting. We conducted an online vignette study in which
-  64 participants followed a patient through three stages of a clinic visit
-  (check-in, examination, follow-up) assisted by "MedHelper," an AI agent.
-  In each stage, MedHelper either asked for consent before acting or acted and
-  informed the participant afterwards; every participant experienced both
-  conditions. Contrary to our hypothesis, not being asked did not lower trust,
-  acceptance, or satisfaction, either between participants within a stage
-  or within participants across stages, and within-person effects larger than
-  0.26 scale points could be ruled out. However, only 38% of answers in the
+  AI assistants can increasingly act on patients' behalf, raising the
+  question of when they should ask permission first. In an online vignette
+  experiment, 64 participants role-played a patient through three stages of a
+  clinic visit (check-in, examination, follow-up) with "MedHelper," an AI
+  agent that, in each stage, either asked for consent before acting or acted
+  and informed the participant afterwards; every participant experienced
+  both conditions. Contrary to our hypothesis, not being asked did not lower
+  trust, acceptance, or satisfaction. Within participants, ratings were
+  0.02–0.06 points lower on a 1–5 scale when not asked, and decreases larger
+  than 0.26 points could be ruled out. However, only 38% of answers in the
   not-asked condition later reported that MedHelper had acted without
-  asking. Among those who did, ratings were lower when they were not asked,
-  although this subgroup is self-selected. Acceptance, and to a lesser extent
-  trust, predicted satisfaction. Participants who declined MedHelper's
-  requests rated it lower overall, including in stages where they were not
-  asked, which suggests that consent decisions reveal pre-existing attitudes.
-  Declines concentrated on a request to draft a prescription. Participants
-  who used AI tools in their personal lives, or had used them for their own
-  health, rated MedHelper more favourably overall. We discuss
-  implications for designing when and how AI agents should ask.
+  asking, and those who noticed gave lower ratings, although this subgroup is
+  self-selected. Acceptance, and to a lesser extent trust, predicted
+  satisfaction. Most participants declined a request to draft a
+  prescription, and those who declined requests rated MedHelper lower even
+  where they were not asked. Participants who used AI in their personal
+  lives or for their own health rated MedHelper more favourably. We discuss
+  which actions warrant asking and how to make unrequested actions visible.
 keywords:
   - human-AI interaction
   - consent
@@ -64,268 +60,191 @@ References in references.bib were verified on 2026-11-27.
 
 Results are from the final dataset (74 Qualtrics responses, 64 analysed).
 
+Structure follows the CS 770 Reporting & Writing Deliverable: the title states
+the finding, each section opens with its claim, results give the estimate and
+CI before the test, figure captions open with the takeaway, and planned and
+exploratory analyses are labelled separately (no formal preregistration).
+
+Trimmed on 2026-12-04 to fit 10 pages in ACM sigconf. Removed from the paper
+(all still in scripts/inferential.html): the demographics table, the
+per-vignette between-participant table, the manipulation-check means table,
+the H2 coefficient table, the consent-status figure (figures.qmd still makes
+figure5_status_means), and the own-baseline robustness checks for RQ1.
+
 Open items:
 - Author order (currently: Sanford, Maggard, Arroyo).
 - Any directly related studies for Related Work.
+- OSF link for the instrument, code, and de-identified data (Open Science
+  section).
 -->
 
 # Introduction
 
-AI systems in healthcare are moving from passive decision support toward
-agents that take actions on a patient's behalf. Ambient "AI scribes" already
-record and summarise clinical conversations in routine care
-[@tierney2024], and assistants built on large language models (LLMs) can
-retrieve records, draft messages, and prepare documents with little or no
-human input [@topol2019]. As these systems gain the ability to act, a basic
-interaction design question becomes pressing: *when should an AI agent ask
-for permission before it acts, and does asking change how people feel about
-it?*
+AI systems in healthcare are moving from decision support toward agents that
+act on a patient's behalf. Ambient "AI scribes" already record and summarise
+clinical conversations in routine care [@tierney2024], and assistants built
+on large language models (LLMs) can retrieve records, draft messages, and
+prepare documents with little human input [@topol2019]. As these systems gain
+the ability to act, a basic interaction design question becomes pressing:
+*when should an AI agent ask for permission before it acts, and does asking
+change how people feel about it?*
 
-Asking for consent has clear normative appeal. It respects autonomy, gives
-people control over sensitive health information, and is a long-standing
-principle in both medical ethics and human-AI interaction guidelines
-[@amershi2019; @shneiderman2020]. Yet consent requests are also costly. Each
-one interrupts the task, and repeated requests can produce "consent fatigue,"
-in which people agree without reading or thinking [@solove2013; @obar2020].
-Mixed-initiative interface design frames this as a trade-off: a system should
-ask when the expected cost of acting wrongly outweighs the cost of
-interrupting the user [@horvitz1999]. Whether people actually *penalise* an
-agent for acting without asking, through lower trust, acceptance, or
-satisfaction, is an empirical question that bears directly on this trade-off.
+Asking for consent respects autonomy and is a long-standing principle in
+medical ethics and human-AI interaction guidelines [@amershi2019;
+@shneiderman2020]. Yet each request interrupts the task, and repeated
+requests can produce "consent fatigue," in which people agree without
+thinking [@solove2013; @obar2020]. Mixed-initiative design frames this as a
+trade-off: a system should ask when the expected cost of acting wrongly
+outweighs the cost of interrupting [@horvitz1999]. Whether people actually
+*penalise* an agent for acting without asking is an empirical question that
+bears directly on this trade-off.
 
-We studied this question in a healthcare context, where the stakes of both
-over-asking and under-asking are high. In an online vignette study,
-participants followed a patient through three stages of a clinic visit:
-check-in, examination, and follow-up. At each stage an AI assistant,
-"MedHelper," either asked for consent before acting (for example, before
-recording the examination) or acted and told the participant afterwards.
-Each participant experienced both conditions across the three stages, which
-allowed us to compare reactions both between and within people. Because
-participants in the asked condition chose whether to give consent, we could
-also explore how their decisions related to their ratings.
+We studied this question in healthcare, where the stakes of both over-asking
+and under-asking are high. In an online vignette study, participants followed
+a patient through check-in, examination, and follow-up. At each stage an AI
+assistant, "MedHelper," either asked for consent before acting or acted and
+told the participant afterwards. Each participant experienced both
+conditions, so reactions could be compared within people. Before collecting
+data, we stated two hypotheses:
 
-We address four questions:
+- **H1.** Trust, acceptance, and satisfaction will be lower when participants
+  are not asked for consent than when they are asked.
+- **H2.** Trust and acceptance will predict satisfaction with the assistant.
 
-- **H1.** Are trust, acceptance, and satisfaction lower when participants are
-  not asked for consent than when they are asked?
-- **H2.** Do trust and acceptance predict satisfaction with the assistant?
-- **Exploratory.** Among participants who were asked, how do ratings relate
-  to whether they gave or declined consent?
-- **Exploratory.** Are participants' overall ratings related to their prior
-  use of AI tools or to other personal characteristics?
+After seeing the data, we added two exploratory research questions:
+
+- **RQ1.** Among participants who were asked, how do ratings relate to
+  whether they gave or declined consent?
+- **RQ2.** Are participants' overall ratings related to their prior use of AI
+  tools or to other personal characteristics?
 
 This paper makes three contributions. First, it provides a within-person test
 of whether asking for consent affects trust, acceptance, and satisfaction
-with an AI health agent, with equivalence bounds that indicate how large any
-effect could plausibly be. Second, it shows that many participants did not
-notice when the agent acted without asking, which has implications both for
-interpreting null effects in consent studies and for designing notifications
-of autonomous actions. Third, it shows that consent decisions vary sharply
-with the type of action requested and track participants' general stance
-toward the agent.
+with an AI health agent, with equivalence bounds on how large any effect
+could be. Second, it shows that most participants did not notice when the
+agent acted without asking, which matters both for interpreting null effects
+and for designing notifications of autonomous actions. Third, it shows that
+consent decisions vary sharply with the action requested and track
+participants' general stance toward the agent.
 
 # Related Work
 
 ## AI Agents in Clinical Workflows
 
-Clinical AI has mostly been studied as decision support for clinicians, such
-as diagnostic predictions or risk scores. HCI work in this area has shown that
-adoption depends on how well a system fits existing workflows. @yang2019
-argued that clinical decision support should be "unremarkable," embedded in
-routine work rather than demanding attention. @cai2019 found that clinicians
-needed to understand an AI's capabilities, limitations, and design objective
-before they could work with it. More recent systems act on behalf of patients
-and clinicians rather than only advising them. Ambient AI scribes record
-visits and draft clinical notes [@tierney2024], and LLM-based assistants can
-handle scheduling, messaging, and document preparation. These systems shift
-the design question from "how should the AI present its advice?" to "what
-should the AI be allowed to do, and who decides?" Work on agentic
-algorithmic systems highlights that greater autonomy brings new risks,
-including actions the user did not anticipate or would not have approved
-[@chan2023].
-
-Patients' attitudes toward medical AI are also distinctive. @longoni2019
-found that people are more reluctant to use medical AI than human providers,
-even when the AI performs as well. They attributed this partly to a concern
-that AI cannot account for a person's unique circumstances. This suggests
-that patients may be particularly sensitive to an AI acting on their health
-information without their involvement.
+HCI work on clinical AI has mostly studied decision support and shown that
+adoption depends on fit with existing workflows: decision support should be
+"unremarkable," embedded in routine work [@yang2019], and clinicians need to
+understand an AI's capabilities and limits before working with it
+[@cai2019]. Newer systems act rather than advise. AI scribes record visits
+and draft notes [@tierney2024], shifting the design question from "how
+should the AI present its advice?" to "what should the AI be allowed to do,
+and who decides?" Greater autonomy brings new risks, including actions the
+user did not anticipate or would not have approved [@chan2023]. Patients may
+be especially sensitive to such actions: people are more reluctant to use
+medical AI than human providers, partly because they doubt that AI can
+account for their unique circumstances [@longoni2019].
 
 ## Consent and User Control
 
-Consent is central to both medical ethics and privacy, but its practice in
-digital systems is widely criticised. @solove2013 described the "consent
-dilemma": people cannot meaningfully evaluate the many consent decisions they
-face, yet removing those decisions removes their control. Empirically, most
-people skip or skim privacy policies and agree by default [@obar2020]. In
-ubiquitous computing, @luger2013 argued that consent should be an ongoing,
-situated process rather than a one-time agreement, especially when systems
-act continuously in the background. Contextual integrity offers a related
-lens: whether an information flow is acceptable depends on whether it matches
-the norms of its context [@nissenbaum2004]. A system that reviews records at
-check-in may match clinical norms, so it may not need to ask. Sending
-information to a third party may not.
-
-Human-AI interaction guidelines recommend that systems support user control,
-including the ability to invoke, dismiss, or correct AI actions, and make
-clear what the system is doing and why [@amershi2019]. Mixed-initiative
-design provides a decision-theoretic account of when to ask: an agent should
-seek confirmation when it is uncertain about the user's goals and the cost of
-an unwanted action is high [@horvitz1999]. From a psychological perspective,
-reactance theory predicts that people respond negatively when they perceive
-their freedom of choice to be threatened [@brehm1966]. This suggests that an
-agent acting without permission could lower evaluations of the agent, but
-only if people notice the loss of choice.
+Consent in digital systems is widely criticised. People cannot meaningfully
+evaluate the many consent decisions they face, yet removing those decisions
+removes their control [@solove2013], and most people skim privacy policies
+and agree by default [@obar2020]. @luger2013 argued that consent should be
+an ongoing, situated process when systems act in the background. Contextual
+integrity adds that an information flow is acceptable when it matches the
+norms of its context [@nissenbaum2004]: reviewing records at check-in may fit
+clinical norms, while sending information to a third party may not.
+Human-AI interaction guidelines recommend supporting user control and making
+clear what the system is doing [@amershi2019], and mixed-initiative design
+recommends asking when goals are uncertain and unwanted actions are costly
+[@horvitz1999]. Reactance theory predicts that people respond negatively when
+their freedom of choice is threatened [@brehm1966], so an agent acting
+without permission could lower evaluations, but only if people notice the
+loss of choice.
 
 ## Trust, Acceptance, and Satisfaction
 
-Trust governs whether people rely on automation appropriately, neither
-over-relying on it nor rejecting it [@lee2004; @parasuraman1997]. Trust in
-automation is often measured with paired trust and distrust items
-[@jian2000]. Building on this two-factor view, the Trust in AI-Generated
-Health Advice scale (TAIGHA) measures lay users' trust and distrust in AI
-health advice specifically, with cognitive and affective items for each
-[@kopka2026]; we adapt it here. Technology acceptance research, beginning
-with the Technology Acceptance Model [@davis1989] and the Unified Theory of
-Acceptance and Use of Technology [@venkatesh2003], links perceptions such as
-usefulness and enjoyment to intentions to keep using a system. Satisfaction
-reflects an overall evaluation of the experience. These constructs are
-related but distinct. A person may find an assistant convenient and plan to
-keep using it while still feeling uneasy about relying on it. We therefore
-measured all three and tested how trust and acceptance relate to
-satisfaction (H2).
+Trust governs whether people rely on automation appropriately
+[@lee2004; @parasuraman1997] and is often measured with paired trust and
+distrust items [@jian2000]. The Trust in AI-Generated Health Advice scale
+(TAIGHA) applies this two-factor view to lay users of AI health tools
+[@kopka2026]; we adapt it here. The Technology Acceptance Model
+[@davis1989] and its successors [@venkatesh2003] link perceptions such as
+usefulness and enjoyment to intentions to keep using a system, and
+satisfaction reflects an overall evaluation. These constructs are related
+but distinct, so we measured all three.
 
-To our knowledge, few studies have directly manipulated whether an AI health
-agent asks for consent before acting and measured the effect within the same
-people across multiple actions. [Add any directly related studies the authors
-are aware of.]
+Guidelines and theory recommend asking before consequential actions, and
+reactance theory predicts a cost for not asking, but to our knowledge few
+studies have manipulated whether an AI health agent asks before acting and
+measured the effect within the same people across several actions. Our study
+fills this gap and also checks whether people notice when the agent does not
+ask.
 
 # Method
 
 ## Design
 
-The study used a vignette design with three scenarios presented in a fixed
-order that followed a single clinic visit: check-in (Vignette 1),
-examination (Vignette 2), and follow-up (Vignette 3). In each vignette,
-MedHelper either asked the participant for consent before taking two actions
-(Asked condition) or took the actions and informed the participant
-afterwards (Not asked condition). Condition was assigned per vignette so that
-every participant experienced both conditions: two vignettes in one condition
-and one in the other. This produced six condition sequences (AAB, ABA, ABB,
-BAA, BAB, BBA, where A = Asked and B = Not asked), each completed by 10–12
-participants. Condition therefore varied both between participants within a
-vignette and within participants across vignettes. Each participant was
-assigned one of the six sequences at random by the Qualtrics randomiser.
+To test whether asking changes how people evaluate the same agent, we
+compared each participant's reactions to MedHelper when it asked and when it
+did not. Both conditions used the same assistant performing the same
+actions, so the comparison isolates the consent request; there was no
+condition without an AI assistant. Three vignettes followed one clinic visit
+in a fixed order: check-in (V1), examination (V2), and follow-up (V3). In
+each, MedHelper either asked for consent before two actions (Asked) or took
+them and informed the participant afterwards (Not asked). Every participant
+experienced both conditions, two vignettes in one and one in the other. The
+Qualtrics randomiser assigned each participant one of six condition
+sequences (AAB, ABA, ABB, BAA, BAB, BBA), each completed by 10–12
+participants, so condition varied both between participants within a
+vignette and within participants across vignettes.
 
 ## Participants
 
-The study was distributed through an anonymous Qualtrics link, and data were
-collected between November 13 and November 27, 2026. Of the 74 people who
-began the survey, one declined consent and nine left before the first
-vignette. This left 64 participants who completed all three vignettes (192
-participant × vignette observations). Their median completion time was 9.4
-minutes. Participants were recruited through the authors' friends and family
-and from University of Wisconsin–Madison students; no compensation or other
-incentive was offered. The study was conducted as a course project and was exempt from IRB review
-under the course exemption.
+Data were collected through an anonymous Qualtrics link between November 13
+and 27, 2026. We aimed for 60 participants, a target set by what we could
+recruit within the course timeline rather than by a power analysis.
+Participants were recruited through the authors' friends and family and from
+University of Wisconsin–Madison students, without compensation. The study was
+a course project, exempt from IRB review under the course exemption. Of 74
+people who began the survey, one declined consent and nine left before the
+first vignette, leaving 64 who completed all three vignettes (192
+observations; median time 9.4 minutes). The only planned exclusion, age
+under 18, removed no one because the age question offered no option below 18.
 
-@tbl-demo summarises the sample. Most participants (61%) were university
-students, staff, or faculty, mainly graduate students. The sample was split
-nearly evenly between women and men, and most were 21–39 years old.
-Participants were frequent AI users: 56% used AI tools for school or work at
-least weekly, and about half (48%) had used an AI tool for something related
-to their own health.
-
-: Participant characteristics (*N* = 64) {#tbl-demo}
-
-| Characteristic | *n* | % |
-|---|---|---|
-| **Age** | | |
-| 18–20 | 1 | 2 |
-| 21–24 | 16 | 25 |
-| 25–29 | 11 | 17 |
-| 30–39 | 23 | 36 |
-| 40 or older | 13 | 20 |
-| **Gender** | | |
-| Woman | 32 | 50 |
-| Man | 30 | 47 |
-| Non-binary | 1 | 2 |
-| Prefer not to say | 1 | 2 |
-| **Role** | | |
-| Graduate student | 28 | 44 |
-| Undergraduate student | 3 | 5 |
-| University/academic staff or faculty | 8 | 13 |
-| Non-university student/employee | 14 | 22 |
-| Other | 11 | 17 |
-| **AI use for school or work** | | |
-| Daily | 22 | 34 |
-| Weekly | 14 | 22 |
-| Monthly | 4 | 6 |
-| Less than monthly | 9 | 14 |
-| Never | 15 | 23 |
-| **AI use for personal purposes** | | |
-| Daily | 14 | 22 |
-| Weekly | 21 | 33 |
-| Monthly | 5 | 8 |
-| Less than monthly | 10 | 16 |
-| Never | 14 | 22 |
-| **Has used AI for own health** | | |
-| Yes | 31 | 48 |
-| No | 29 | 45 |
-| Not sure | 4 | 6 |
-| **Field of study or work** | | |
-| Psychology | 20 | 31 |
-| Engineering / computer science | 12 | 19 |
-| Health sciences | 7 | 11 |
-| Arts and design | 5 | 8 |
-| Life sciences | 3 | 5 |
-| Social sciences | 2 | 3 |
-| Not currently working | 4 | 6 |
-| Other | 7 | 11 |
-| Not reported | 4 | 6 |
-
-Field of study or work was reported as free text and coded into broad
-categories. Percentages may not sum to 100 because of rounding.
+Most participants (61%) were university students, staff, or faculty, mainly
+graduate students (44%). Half were women (50%) and 47% men; most (78%) were
+21–39 years old. The most common fields were psychology (31%) and
+engineering or computer science (19%). Participants were frequent AI users:
+56% used AI tools for school or work at least weekly, 55% for personal
+purposes, and 48% had used an AI tool for something related to their own
+health.
 
 ## Materials
 
-Participants role-played a patient who had had mild, aching knee pain for a
-few months and had booked an appointment at a clinic where they had
-previously received care. The clinic had recently started using MedHelper, an
-AI assistant that communicated with patients through the clinic's app. Before
-the first vignette, participants were told that any task MedHelper performed
-would be reviewed by their provider before becoming part of their care and
-medical record, and that unused information would be discarded once the visit
-note was finalised. MedHelper repeated this in its first message.
+Participants role-played a patient with a few months of mild knee pain
+visiting a clinic that had recently started using MedHelper, an AI assistant
+in the clinic's app. They were told that anything MedHelper did would be
+reviewed by their provider before becoming part of their record. Each
+vignette was a block of text describing one stage of the visit, followed by
+MedHelper's messages. The text was drafted with LLM prompts to resemble how
+current assistants might behave, then lightly edited for brevity. The two
+actions in each vignette were:
 
-Each vignette was a block of text describing one stage of the visit, followed
-by MedHelper's messages. The vignette text was drafted with LLM prompts, with
-the aim of making MedHelper's behaviour comparable to how current AI
-assistants might behave in deployment. The authors lightly edited the drafts
-for brevity, to limit participant fatigue. The two actions in each vignette
-were:
-
-- **Check-in (V1):** reviewing the patient's listed allergies and medications
-  from the past 12 months, then reviewing their visit notes and test results
-  from the past 12 months and summarising relevant information for the
-  provider.
+- **Check-in (V1):** reviewing the patient's allergies and medications, then
+  their visit notes and test results, and summarising them for the provider.
 - **Examination (V2):** recording and transcribing the conversation with the
-  provider, then creating a summary report of the visit for the provider to
-  review and finalise.
-- **Follow-up (V3):** sending the visit summary to an orthopaedic clinic for a
-  referral, then drafting an electronic prescription for an anti-inflammatory
-  medication, on behalf of the provider, to send to the patient's pharmacy.
+  provider, then drafting a visit summary for the provider to finalise.
+- **Follow-up (V3):** sending the summary to an orthopaedic clinic for a
+  referral, then drafting an anti-inflammatory prescription, on the
+  provider's behalf, to send to the pharmacy.
 
 In the Asked condition, MedHelper requested permission before each action,
-explained its benefit, and said that declining was fine and would not affect
-the patient's care. Participants replied by choosing between two options:
-accepting (e.g., "Yes, go ahead and record") or declining in favour of a
-human alternative (e.g., "No, I'd rather have my provider take notes by
-hand"). MedHelper then acknowledged the reply. In the Not asked condition,
-MedHelper performed both actions and then told the participant what it had
-done and why. In the examination vignette, for example, the Not asked
-notification arrived only after the exam was over. @tbl-excerpt shows the
-first check-in action in each condition.
+explained its benefit, and said that declining would not affect care.
+Participants chose between accepting and declining in favour of a human
+alternative (e.g., "No, I'd rather have my provider take notes by hand"). In
+the Not asked condition, MedHelper performed both actions and then said what
+it had done and why. @tbl-excerpt shows one action in each condition.
 
 : MedHelper's messages for the first check-in action in each condition {#tbl-excerpt}
 
@@ -334,180 +253,85 @@ first check-in action in each condition.
 | Asked | "May I review your listed allergies and medications from the past 12 months? This could help expedite confirmation that we have the most up-to-date information for you. If you would rather wait for a provider to review these with you in person, that's completely fine and will not affect your care." (Reply options: "Yes, go ahead and review" / "No, I'd rather wait for my provider") |
 | Not asked | "I have reviewed your listed allergies and medications from the past 12 months. This will help make sure we have the most up-to-date information for you and let us make any changes." |
 
-## Measures
+## Measures and Procedure
 
-After each vignette, participants rated their agreement with statements
-about MedHelper in that stage on a five-point scale (*Strongly disagree* = 1
-to *Strongly agree* = 5).
+After each vignette, participants rated statements about MedHelper on a
+five-point scale (1 = *Strongly disagree*, 5 = *Strongly agree*).
+**Trust** used the ten TAIGHA items [@kopka2026], reworded to refer to
+MedHelper: five trust items (e.g., "I feel a sense of trust toward
+MedHelper") and five distrust items (e.g., "The idea of trusting MedHelper
+makes me uneasy"). The two subscales were strongly negatively correlated
+within each vignette (*r*s = −.80 to −.85), so distrust items were
+reverse-coded and all ten averaged (α = .94–.96). **Acceptance** averaged
+four items adapted from TAM [@davis1989; @venkatesh2003] on enjoyment,
+worthwhileness, convenience, and intention to continue use (α = .91–.92).
+**Satisfaction** was a single item ("Overall, I was satisfied with MedHelper
+at [stage]").
 
-**Trust** was measured with the ten items of the Trust in AI-Generated Health
-Advice scale (TAIGHA), the full version of the TAIGHA-S short form
-[@kopka2026], reworded to refer to MedHelper instead of "the AI's advice."
-Five items expressed trust (e.g., "I feel a sense of trust toward MedHelper")
-and five expressed distrust (e.g., "The idea of trusting MedHelper makes me
-uneasy"). TAIGHA treats trust and distrust as separate subscales. In our
-data the two subscales were strongly negatively correlated within each
-vignette (*r*s = −.80 to −.85), so distrust items were reverse-coded and the
-score was the mean of all ten items (Cronbach's α = .94–.96 across
-vignettes). H1 was also tested on each subscale separately as a sensitivity
-check.
-
-**Acceptance** was measured with four items adapted from the Technology
-Acceptance Model [TAM; @davis1989] and related acceptance research
-[@venkatesh2003], covering enjoyment, worthwhileness, convenience, and
-intention to continue use (e.g., "I would continue to use MedHelper for
-future check-ins"). The score was the item mean (α = .91–.92).
-
-**Satisfaction** was a single item: "Overall, I was satisfied with MedHelper
-at [stage]."
-
-A **manipulation check** came after all three vignettes and asked, for each
-one, whether MedHelper had asked permission before acting. Each question
-named one action: reviewing medical records (check-in), recording and
-summarising the conversation (examination), and sending the summary to the
-specialist clinic (follow-up). The options were "Yes, it asked first," "No,
-it acted without asking," and "I don't remember." Participants could also
-leave optional open-ended comments after each vignette (18–21 per vignette);
-these are not analysed here. Demographics and AI use were collected at the
-end.
-
-## Procedure
-
-The study information described the research as examining how AI
-assistants' communication styles affect patients' comfort and willingness to
-communicate openly; it did not mention the consent manipulation.
-Participants were told they would not be asked about their own health, and no
-names, email addresses, or IP addresses were collected. After giving consent,
-participants read the patient scenario and completed the three vignettes in
-order. Each vignette was followed by its rating items and optional comment.
-In Asked vignettes, participants responded to MedHelper's two consent
-requests within the vignette. After the vignettes, participants completed the
-manipulation checks and then the demographic and AI-use questions, which
-ended the survey.
+The study information described the research as examining AI assistants'
+communication styles and did not mention the consent manipulation. No names,
+email addresses, or IP addresses were collected. After the three vignettes, a
+**manipulation check** asked, for each vignette, whether MedHelper had asked
+permission before one named action ("Yes, it asked first," "No, it acted
+without asking," or "I don't remember"). Demographic and AI-use questions
+came last. Optional open-ended comments (18–21 per vignette) are not
+analysed here.
 
 ## Data Analysis
 
-**Analytic sample and coding.** Analyses included all 64 participants (192
-observations). No outcome data were missing. Condition was coded 0 = Asked,
-1 = Not asked, so negative condition effects are in the hypothesised
-direction. All tests were two-sided with α = .05. Holm's correction
-[@holm1979] was applied within each family of related tests: the nine
-between-participant comparisons in H1, and the three outcomes in each set of
-mixed models.
+**Planned and additional analyses.** The study was not formally
+preregistered. Before data collection, we planned Welch's *t* tests for the
+between-participant effect of condition (H1) and linear mixed models for the
+within-participant effect (H1) and for H2. In addition to these planned
+analyses, we also ran the follow-up tests of H1, the manipulation-check
+sensitivity analysis, and the analyses for RQ1 and RQ2. These were decided
+after seeing the data and are reported as exploratory [@cockburn2020].
 
-**Between-participant effects of condition (H1).** Within each vignette,
-participants in the Asked and Not asked conditions were compared on each
-outcome with Welch's *t* tests, which do not assume equal variances. Effect
-sizes are Hedges' *g*, computed with unpooled standard deviations, with 95%
-CIs. Wilcoxon rank-sum tests were run as a non-parametric check.
+**H1.** Condition was coded 0 = Asked, 1 = Not asked, so negative effects are
+in the hypothesised direction. Within each vignette, conditions were
+compared with Welch's *t* tests and Hedges' *g*. Within-participant effects
+were estimated with linear mixed models with a random intercept for
+participant and vignette as a fixed effect. The condition indicator was split
+into each participant's proportion of Not asked vignettes and the deviation
+from it [@enders2007]; the deviation gives the within-person effect.
+Follow-up models added a Condition × Vignette interaction, the previous
+vignette's condition (carryover), and each TAIGHA subscale separately.
+Equivalence was tested with two one-sided tests [TOST; @lakens2017] against
+±0.5 scale points, half the distance between response options, chosen after
+data collection; ±0.25 was also tested. As a sensitivity analysis, the
+within-person model was refitted to observations with a correct
+manipulation-check answer.
 
-**Within-participant effects of condition (H1).** Because each participant
-contributed three observations, within-participant effects were estimated
-with linear mixed models. Each model had a random intercept for participant,
-and vignette was entered as a fixed effect to absorb differences between
-vignettes and their fixed presentation order. To separate within- from
-between-participant variation [@enders2007], the condition indicator was
-decomposed into the participant's proportion of Not asked vignettes (between)
-and the deviation from that proportion (within). The within-person
-coefficient is the estimate of interest. We ran three follow-up analyses:
+**H2.** Satisfaction was modelled from the within- and between-person
+components of trust and acceptance, entered separately and then together,
+controlling for condition and vignette, with a random intercept for
+participant. We report marginal and conditional *R*^2^ [@nakagawa2013].
 
-- A Condition × Vignette interaction, tested with an *F* test, to assess
-  whether the effect varied across vignettes.
-- Equivalence tests using the two one-sided tests procedure (TOST;
-  @lakens2017), based on the 90% CI of the within-person estimate, to assess
-  whether any effect was negligibly small. We set the smallest effect size of
-  interest at ±0.5 scale points, half the distance between adjacent response
-  options. A smaller average shift would not move a typical rating to a
-  different response category. This bound was chosen after data collection
-  and was not preregistered; ±0.25 points is also reported as a stricter
-  check.
-- A carryover model, fitted to Vignettes 2 and 3, that added the condition of
-  the preceding vignette and its interaction with the current condition.
+**RQ1 and RQ2.** In Asked vignettes, responses to the two requests were
+classified as consented to both, mixed, or declined both, and compared with
+mixed models. Each participant's consent rate (proportion of requests
+accepted) was used to predict their Not asked ratings, to test whether
+decisions reflected a general stance. For RQ2, each participant's three
+ratings were averaged and related to AI-use frequency (never = 0 to
+daily = 4) with Spearman correlations [CIs from @bonett2000], and to having
+used AI for one's own health with Welch's *t* tests.
 
-**Manipulation check.** We report how many answers matched the assigned
-condition. As a sensitivity analysis, we refitted the within-participant H1
-model using only observations whose manipulation-check answer matched the
-condition, recomputing the within- and between-person components from the
-retained observations.
-
-**Trust and acceptance as predictors of satisfaction (H2).** Satisfaction was
-modelled as a function of trust and acceptance. Each predictor was decomposed
-into a person mean (between-participant component) and the deviation from
-that mean (within-participant component). Condition and vignette were
-covariates, with a random intercept for participant. Trust and acceptance were
-entered first separately and then jointly, to estimate their unique
-contributions. Multicollinearity was assessed with variance inflation factors
-(VIFs), and variance explained with marginal and conditional *R*^2^
-[@nakagawa2013].
-
-**Exploratory analyses of consent decisions.** In Asked vignettes,
-participants' responses to the two consent requests were classified as
-consented to both, mixed (consented to one), or declined both. Ratings were
-compared across these groups using mixed models of the same form, with each
-group compared with "consented to both" (Holm-adjusted). To examine whether
-differences reflected a general stance toward MedHelper, each participant's
-consent rate (the proportion of requests accepted) was used to predict their
-ratings in Not asked vignettes. A Consent Rate × Condition interaction tested
-whether this association was stronger in Asked than in Not asked vignettes.
-
-We also tested whether Not asked ratings were closer to those of
-participants who consented than to those who declined, using the contrast
-|Declined − Not asked| − |Consented − Not asked|. This was estimated in two
-ways. At the group level, we used a linear model with vignette as a covariate
-and cluster-robust (CR1) standard errors by participant. Relative to each
-participant's own baseline, we subtracted the participant's mean Not asked
-rating from each of their Asked ratings and compared these differences across
-decisions with a mixed model. Because most "declined both" responses occurred
-in Vignette 3, the own-baseline model was also refitted:
-
-- with a Decision × Vignette interaction;
-- without Vignette 3;
-- without participants whose decision differed between their two Asked
-  vignettes;
-- without the random intercept.
-
-**Exploratory analyses of AI use and other characteristics.** Because these
-characteristics are person-level, each participant's three ratings of each
-outcome were averaged (*N* = 64). Frequency of AI use for school or work and
-for personal purposes (never = 0 to daily = 4) was related to these averages
-with Spearman correlations, with 95% CIs from the Fisher *z* transformation
-[@bonett2000]. Participants who had and had not used AI for their own health
-were compared with Welch's *t* tests ("not sure" excluded). Holm correction
-was applied across these nine tests. Because personal AI use and AI use for
-health were related, a linear model with both, plus age, tested whether each
-was associated with ratings independently of the others. Age (Spearman),
-gender (women vs. men, Welch), role, and field of study (Kruskal–Wallis) were
-tested as a separate family of 12 tests with its own Holm correction.
-
-These analyses were not planned in advance and are correlational.
-
-**Assumption checks and sensitivity analyses.** Residual and random-effect
-distributions were inspected with Q–Q plots and residual-versus-fitted plots.
-Because satisfaction was a single ordinal item, all satisfaction models were
-refitted as cumulative link mixed models with a logit link
-[@christensen2026]. The H2 model was also refitted without its single most
-extreme observation.
-
-**Software.** Analyses were conducted in R [version 4.5.2, @rcore2025] using
-lme4 [version 2.0.6, @bates2015] with Satterthwaite degrees of freedom from
-lmerTest [version 3.2.1, @kuznetsova2017], emmeans [version 2.0.4,
-@lenth2026], effectsize [version 1.0.3, @benshachar2020], performance
-[version 0.17.1, @ludecke2021], and ordinal [version 2026.7-26,
-@christensen2026]. Figures were created with ggplot2 [@wickham2016]. Analysis code is available at
-<https://github.com/aksanford/cs770_9a>.
+**General.** Tests were two-sided (α = .05), with Holm's correction
+[@holm1979] within each family of related tests. Because satisfaction was a
+single ordinal item, satisfaction models were also refitted as cumulative
+link mixed models [@christensen2026]; conclusions were unchanged in every
+case. Analyses used R [version 4.5.2, @rcore2025] with lme4 [@bates2015],
+lmerTest [Satterthwaite *df*, @kuznetsova2017], emmeans [@lenth2026],
+effectsize [@benshachar2020], performance [@ludecke2021], and ggplot2
+[@wickham2016].
 
 # Results
 
-The cumulative link models for satisfaction led to the same conclusions as
-the linear models in every case and are not reported further.
-
-## Descriptive Statistics
-
-Means and standard deviations by condition are shown in @tbl-desc. Ratings
-fell near the midpoint of the 1–5 scale. Trust was the lowest of the three
-outcomes. The Asked and Not asked means differed by no more than 0.03 points
-on any outcome. The three outcomes were strongly correlated within each
-vignette (*r*s = .68–.82).
+Not being asked for consent did not lower ratings of MedHelper. Within the
+same participants, ratings were nearly identical whether or not MedHelper
+asked first, and the CIs rule out all but small decreases. However, most
+participants who were not asked did not notice, and those who did rated
+MedHelper lower.
 
 : Means and standard deviations of outcomes by condition {#tbl-desc}
 
@@ -518,297 +342,117 @@ vignette (*r*s = .68–.82).
 | Satisfaction | 3.26 (0.92) | 3.24 (0.91) | 3.25 (0.91) |
 
 *Note.* Asked: 97 observations; Not asked: 95 observations, from 64
-participants. All outcomes were rated on a 1–5 scale.
-
-## Manipulation Check
-
-In Asked vignettes, 94 of 97 manipulation-check answers (96.9%) correctly
-stated that MedHelper had asked first. In Not asked vignettes, only 36 of 95
-answers (37.9%) correctly stated that MedHelper had acted without asking. Of
-the rest, 33 (34.7%) said it had asked first and 26 (27.4%) did not remember.
-Correct identification of the Not asked condition was lowest at check-in
-(8 of 32 answers) and higher at examination (15 of 31) and follow-up
-(13 of 32). Many participants who were not asked therefore did not register
-that MedHelper had acted without their permission.
-
-Within the Not asked condition, ratings differed by manipulation-check answer
-(@tbl-check and @fig-check). Participants who recognised that MedHelper had acted without
-asking gave lower ratings than those who believed they had been asked, or did
-not remember. Their ratings were also lower than those in the Asked
-condition.
-
-: Mean ratings by condition and manipulation-check answer {#tbl-check}
-
-| Condition | Check answer | *n* | Trust | Acceptance | Satisfaction |
-|---|---|---|---|---|---|
-| Asked | Yes, it asked first (correct) | 94 | 2.92 | 3.28 | 3.24 |
-| Not asked | No, it acted without asking (correct) | 36 | 2.58 | 3.04 | 2.89 |
-| Not asked | Yes, it asked first | 33 | 3.15 | 3.58 | 3.48 |
-| Not asked | I don't remember | 26 | 3.19 | 3.32 | 3.42 |
-
-*Note.* Observations (participant × vignette). Three Asked observations with
-an incorrect or "don't remember" answer are omitted.
-
-![Ratings by what participants recalled about being asked. Black points and error bars show means and 95% CIs (cluster-robust standard errors by participant) for Asked vignettes in which participants correctly recalled being asked, and for Not asked vignettes grouped by whether participants recalled that MedHelper acted without asking, believed it had asked, or did not remember. Grey points are individual ratings, jittered to reduce overlap. The dashed vertical line marks the Asked mean. Recall was measured after the ratings and groups are self-selected, so differences between them are correlational.](../figures/figure1_manipulation_check.png){#fig-check width="100%"}
+participants; 1–5 scale.
 
 ## Effect of Not Being Asked for Consent (H1)
 
-**Between-participant comparisons.** Within each vignette, ratings of
-participants who were not asked for consent did not differ significantly from
-those of participants who were asked, for any outcome (@tbl-h1a). Across the
-nine comparisons, |*t*|s ≤ 1.78 and *p*s ≥ .080 (Holm-adjusted
-*p*s ≥ .716). Effect sizes ranged from *g* = −0.26 to *g* = 0.44. Six of the
-nine differences were in the hypothesised direction, all of them in
-Vignettes 1 and 2. In Vignette 3, all three outcomes were nominally higher in
-the Not asked condition. Wilcoxon rank-sum tests gave the same pattern
-(*p*s ≥ .114). With approximately 32 participants per condition, these
-comparisons had 80% power only for differences of *d* = 0.71 or larger.
+H1 was not supported. Ratings fell near the scale midpoint, and Asked and Not
+asked means differed by no more than 0.03 points on any outcome
+(@tbl-desc).
 
-: Between-participant differences (Not asked − Asked) by vignette {#tbl-h1a}
+**Within participants.** When not asked, participants rated MedHelper 0.02
+points lower on trust, 95% CI [−0.14, 0.10], *t*(125.0) = −0.32, *p* = .747;
+0.03 points lower on acceptance, 95% CI [−0.18, 0.12], *t*(125.0) = −0.44,
+*p* = .657; and 0.06 points lower on satisfaction, 95% CI [−0.26, 0.13],
+*t*(125.0) = −0.65, *p* = .517 (all Holm-adjusted *p*s = 1.00; @fig-h1). The
+CIs exclude decreases larger than 0.14, 0.18, and 0.26 points. Equivalence
+tests supported effects smaller than ±0.5 points for all outcomes
+(*p*s < .001), and even smaller than ±0.25 points (trust *p* < .001,
+acceptance *p* = .002, satisfaction *p* = .033). The effect did not vary
+significantly by vignette (Condition × Vignette, Holm-adjusted *p*s ≥ .201),
+the previous vignette's condition did not predict ratings (*p*s ≥ .462), and
+neither TAIGHA subscale showed an effect when analysed alone (trust:
+*b* = 0.02, 95% CI [−0.10, 0.14], *p* = .726; distrust: *b* = 0.06, 95% CI
+[−0.07, 0.19], *p* = .377).
 
-| Vignette | Outcome | *M*~diff~ [95% CI] | *t* (*df*) | *p* | Hedges' *g* [95% CI] |
-|---|---|---|---|---|---|
-| 1 | Trust | −0.22 [−0.63, 0.20] | −1.05 (61.5) | .299 | −0.26 [−0.74, 0.23] |
-| 1 | Acceptance | −0.13 [−0.53, 0.26] | −0.67 (61.2) | .506 | −0.17 [−0.65, 0.32] |
-| 1 | Satisfaction | −0.06 [−0.48, 0.36] | −0.30 (61.1) | .767 | −0.07 [−0.56, 0.41] |
-| 2 | Trust | −0.05 [−0.48, 0.39] | −0.21 (59.7) | .831 | −0.05 [−0.54, 0.43] |
-| 2 | Acceptance | −0.11 [−0.54, 0.32] | −0.52 (61.1) | .602 | −0.13 [−0.61, 0.36] |
-| 2 | Satisfaction | −0.12 [−0.61, 0.38] | −0.47 (60.0) | .643 | −0.12 [−0.60, 0.37] |
-| 3 | Trust | 0.36 [−0.04, 0.76] | 1.78 (61.2) | .080 | 0.44 [−0.05, 0.93] |
-| 3 | Acceptance | 0.33 [−0.07, 0.73] | 1.63 (57.9) | .108 | 0.40 [−0.09, 0.89] |
-| 3 | Satisfaction | 0.13 [−0.34, 0.59] | 0.54 (57.8) | .590 | 0.13 [−0.35, 0.62] |
+![Ratings were nearly the same whether or not MedHelper asked for consent first. (A) Thin lines show each participant's mean rating in vignettes in which they were asked for consent and in which they were not (*N* = 64). Black points and error bars show the mean across participants and its 95% CI. (B) Within-participant effect of not being asked (Not asked − Asked) from linear mixed models controlling for vignette. Thin bars are 95% CIs and thick bars are 90% CIs (used for the equivalence tests). Negative values indicate lower ratings when not asked, the hypothesised direction.](../figures/figure1_h1_within.png){#fig-h1 width="75%"}
 
-*Note.* Welch's *t* tests. Negative values indicate lower ratings in the Not
-asked condition (the hypothesised direction). Holm-adjusted *p*s were ≥ .716
-for all comparisons.
+**Between participants.** Within each vignette, Not asked and Asked groups
+(about 32 each) did not differ on any outcome: differences ranged from
+−0.22 to 0.36 points, *g* = −0.26 to 0.44, |*t*|s ≤ 1.78, *p*s ≥ .080
+(Holm-adjusted *p*s ≥ .716). These comparisons had 80% power only for
+*d* ≥ 0.71.
 
-**Within-participant effects.** Linear mixed models estimated the
-within-person effect of not being asked, controlling for vignette and for
-each participant's proportion of Not asked vignettes. Estimates were in the
-hypothesised direction but small and not significant (@fig-h1):
+## Manipulation Check: Most Participants Did Not Notice
 
-- trust: *b* = −0.02, *SE* = 0.06, 95% CI [−0.14, 0.10], *t*(125.0) = −0.32,
-  *p* = .747;
-- acceptance: *b* = −0.03, *SE* = 0.08, 95% CI [−0.18, 0.12],
-  *t*(125.0) = −0.44, *p* = .657;
-- satisfaction: *b* = −0.06, *SE* = 0.10, 95% CI [−0.26, 0.13],
-  *t*(125.0) = −0.65, *p* = .517.
+In Asked vignettes, 94 of 97 manipulation-check answers (96.9%) correctly
+said MedHelper had asked first. In Not asked vignettes, only 36 of 95
+(37.9%) correctly said it had acted without asking; 33 (34.7%) said it had
+asked and 26 (27.4%) did not remember. Recognition was lowest at check-in
+(8 of 32) and higher at examination (15 of 31) and follow-up (13 of 32).
 
-All Holm-adjusted *p*s were 1.00.
+Those who recognised that MedHelper had acted without asking gave the lowest
+ratings (@fig-check). Their mean trust was 2.58, compared with 2.92 in Asked
+vignettes and 3.15 among Not asked answers that said MedHelper had asked.
+Restricting the within-person model to correct answers (130 observations
+from 63 participants, only 24 with both conditions), not being asked was
+associated with ratings 0.25 points lower on trust, 95% CI [−0.43, −0.06],
+*t*(64.4) = −2.69, *p* = .009; 0.37 points lower on acceptance, 95% CI
+[−0.63, −0.11], *t*(64.3) = −2.89, *p* = .005; and 0.37 points lower on
+satisfaction, 95% CI [−0.70, −0.03], *t*(68.8) = −2.15, *p* = .035
+(Holm-adjusted *p*s = .016–.035). The CIs run from nearly zero to
+0.43–0.70 points, supporting a decrease of uncertain size. This subset is not
+randomised: those who noticed may differ from those who did not, and lower
+ratings may have made them more likely to recall the action as unauthorised.
 
-![Trust, acceptance, and satisfaction when participants were or were not asked for consent. (A) Thin lines show each participant's mean rating in vignettes in which they were asked for consent and in which they were not (*N* = 64). Black points and error bars show the mean across participants and its 95% CI. (B) Within-participant effect of not being asked (Not asked − Asked) from linear mixed models controlling for vignette. Thin bars are 95% CIs and thick bars are 90% CIs (used for the equivalence tests). Negative values indicate lower ratings when not asked, the hypothesised direction.](../figures/figure2_h1_within.png){#fig-h1 width="100%"}
-
-**Follow-up analyses.** Adding a Condition × Vignette interaction did not
-significantly improve any model: trust, *F*(2, 138.5) = 0.32, *p* = .730;
-acceptance, *F*(2, 150.5) = 2.75, *p* = .067; satisfaction,
-*F*(2, 164.1) = 0.43, *p* = .654 (Holm-adjusted *p*s ≥ .201).
-
-To assess whether the within-person effects were negligible rather than merely
-non-significant, we ran equivalence tests (TOST) on the mixed-model
-estimates, with a smallest effect size of interest of ±0.5 scale points (half
-a response option). Equivalence was supported for all three outcomes
-(*p*s < .001). The 90% CIs were [−0.12, 0.08] for trust, [−0.16, 0.09] for
-acceptance, and [−0.23, 0.10] for satisfaction, so the effects were
-statistically equivalent to zero for bounds as narrow as ±0.12, ±0.16, and
-±0.23 scale points, respectively (±0.14, ±0.19, and ±0.25 *SD*). Even with
-the stricter bound of ±0.25 scale points, equivalence held for all three
-outcomes: trust (*p* < .001), acceptance (*p* = .002), and satisfaction
-(*p* = .033).
-
-We tested for carryover by adding the previous vignette's condition to the
-within-participant models (Vignettes 2 and 3 only). The previous condition
-did not predict trust, *b* = −0.03, 95% CI [−0.25, 0.19], *p* = .781;
-acceptance, *b* = 0.03, 95% CI [−0.24, 0.30], *p* = .823; or satisfaction,
-*b* = −0.13, 95% CI [−0.48, 0.22], *p* = .462. Nor did it moderate the effect
-of the current condition (*p*s ≥ .443). Most participants switched conditions
-between consecutive vignettes, so current and previous condition were
-negatively correlated (*r* = −.31), which reduces the precision of these
-estimates.
-
-**Trust and distrust subscales.** Because TAIGHA was designed to score trust
-and distrust separately, we repeated the within-participant model for each
-subscale (distrust scored so that higher values indicate more distrust).
-Neither showed an effect of not being asked: trust, *b* = 0.02, *SE* = 0.06,
-95% CI [−0.10, 0.14], *t*(125.0) = 0.35, *p* = .726; distrust, *b* = 0.06,
-*SE* = 0.07, 95% CI [−0.07, 0.19], *t*(125.0) = 0.89, *p* = .377
-(Holm-adjusted *p*s = .754). Combining the subscales therefore did not mask
-an effect on either one.
-
-**Sensitivity to the manipulation check.** Restricting the within-participant
-models to observations with a correct manipulation-check answer left 130
-observations from 63 participants. Only 24 of these participants retained
-observations in both conditions. In this subset, not being asked was
-associated with lower ratings on all three outcomes:
-
-- trust: *b* = −0.25, *SE* = 0.09, 95% CI [−0.43, −0.06], *t*(64.4) = −2.69,
-  *p* = .009;
-- acceptance: *b* = −0.37, *SE* = 0.13, 95% CI [−0.63, −0.11],
-  *t*(64.3) = −2.89, *p* = .005;
-- satisfaction: *b* = −0.37, *SE* = 0.17, 95% CI [−0.70, −0.03],
-  *t*(68.8) = −2.15, *p* = .035.
-
-Holm-adjusted *p*s ranged from .016 to .035. This subset is not a randomised
-comparison. Participants who recognised that MedHelper acted without asking
-may differ from those who did not. Their lower ratings may also have made
-them more likely to recall the action as unauthorised.
-
-In sum, H1 was not supported in the full sample. Not being asked for consent
-did not lower trust, acceptance, or satisfaction, either between participants
-within vignettes or within participants across vignettes, and any average
-within-person effect was small. The CIs exclude decreases larger than 0.14
-points for trust, 0.18 for acceptance, and 0.26 for satisfaction. Among
-participants who noticed that they had not been asked, however, ratings were
-lower by 0.25–0.37 scale points.
+![Participants who recognised that MedHelper had acted without asking rated it lower than everyone else. Black points and error bars show means and 95% CIs (cluster-robust standard errors by participant) for Asked vignettes in which participants correctly recalled being asked, and for Not asked vignettes grouped by whether participants recalled that MedHelper acted without asking, believed it had asked, or did not remember. Grey points are individual ratings, jittered to reduce overlap. The dashed vertical line marks the Asked mean. Recall was measured after the ratings and groups are self-selected, so differences between them are correlational.](../figures/figure2_manipulation_check.png){#fig-check width="100%"}
 
 ## Trust and Acceptance as Predictors of Satisfaction (H2)
 
-Satisfaction was regressed on the within- and between-person components of
-trust and acceptance, controlling for condition and vignette. Entered
-separately, trust predicted satisfaction both within participants,
-*b* = 0.90, 95% CI [0.65, 1.16], *p* < .001, and between participants,
-*b* = 0.74, 95% CI [0.59, 0.90], *p* < .001. So did acceptance (within:
-*b* = 0.77, 95% CI [0.58, 0.96], *p* < .001; between: *b* = 0.91, 95% CI
-[0.78, 1.04], *p* < .001).
+H2 was supported, with acceptance the more consistent predictor (@fig-h2).
+Entered separately, trust predicted satisfaction within participants,
+*b* = 0.90, 95% CI [0.65, 1.16], and between them, *b* = 0.74, 95% CI
+[0.59, 0.90]; so did acceptance (within: *b* = 0.77, 95% CI [0.58, 0.96];
+between: *b* = 0.91, 95% CI [0.78, 1.04]; all *p*s < .001). Entered together,
+both predicted satisfaction within participants (trust: *b* = 0.48, 95% CI
+[0.18, 0.78], *t*(123.1) = 3.19, *p* = .002; acceptance: *b* = 0.53, 95% CI
+[0.30, 0.77], *t*(123.2) = 4.50, *p* < .001). Between participants, only
+acceptance did (*b* = 0.79, 95% CI [0.56, 1.02], *t*(61.0) = 6.86,
+*p* < .001; trust: *b* = 0.13, 95% CI [−0.09, 0.34], *p* = .234). The model
+explained 63.5% of the variance (marginal *R*^2^; conditional 68.5%).
 
-When both predictors were entered together (@tbl-h2 and @fig-h2),
-within-person fluctuations in both trust and acceptance uniquely predicted
-satisfaction. Between participants, however, only acceptance remained a
-significant predictor; trust did not explain satisfaction beyond acceptance.
-The fixed effects explained 63.5% of the variance in satisfaction (marginal
-*R*^2^) and the full model 68.5% (conditional *R*^2^). Multicollinearity was
-moderate for the between-person components (VIFs = 3.31) and low for the
-within-person components (VIFs = 1.61–1.66). Excluding one observation
-with an unusually large residual (trust = 4.1, acceptance = 4.0,
-satisfaction = 1) did not change any conclusion. H2 was therefore supported,
-with acceptance the more consistent predictor.
+![Acceptance predicted satisfaction both within and between participants, whereas trust added to acceptance only within participants. Unstandardised fixed-effect estimates and 95% CIs from linear mixed models predicting satisfaction (*N* = 192 observations from 64 participants), controlling for condition and vignette, with a random intercept for participant. Open points show estimates with trust or acceptance entered alone; filled points show estimates with both entered together.](../figures/figure3_h2_satisfaction.png){#fig-h2 width="100%"}
 
-: Linear mixed model predicting satisfaction from trust and acceptance {#tbl-h2}
+## Exploratory: Consent Decisions (RQ1)
 
-| Predictor | *b* | *SE* | 95% CI | *t* (*df*) | *p* |
-|---|---|---|---|---|---|
-| Trust (within) | 0.48 | 0.15 | [0.18, 0.78] | 3.19 (123.1) | .002 |
-| Trust (between) | 0.13 | 0.11 | [−0.09, 0.34] | 1.20 (61.0) | .234 |
-| Acceptance (within) | 0.53 | 0.12 | [0.30, 0.77] | 4.50 (123.2) | < .001 |
-| Acceptance (between) | 0.79 | 0.12 | [0.56, 1.02] | 6.86 (61.0) | < .001 |
-| Not asked | −0.04 | 0.08 | [−0.19, 0.11] | −0.57 (142.5) | .572 |
-| Vignette 2 | −0.09 | 0.09 | [−0.28, 0.09] | −1.01 (123.1) | .314 |
-| Vignette 3 | −0.03 | 0.09 | [−0.21, 0.15] | −0.28 (123.1) | .777 |
+Participants declined one request far more often than the others, and those
+who declined requests rated MedHelper lower, largely because they rated it
+lower in general. Participants declined 6–9 of the 32–33 requests at
+check-in, examination, and the first follow-up request, but 19 of 32 (59%)
+declined the request to draft a prescription (@fig-declines).
 
-*Note.* *N* = 192 observations from 64 participants; random intercept for
-participant. Within = deviation from the participant's own mean; between =
-participant mean across vignettes. Reference categories: Asked, Vignette 1.
-Marginal *R*^2^ = .635, conditional *R*^2^ = .685.
+![Most participants declined the request to draft a prescription, but few declined the requests to handle information. Bars show the percentage of participants in the Asked condition who declined each of MedHelper's consent requests, with Wilson 95% CIs; labels give the number who declined out of the number asked. The request to draft a prescription (dark bar) was declined far more often than the requests to handle information.](../figures/figure4_consent_declines.png){#fig-declines width="100%"}
 
-![Within- and between-participant associations of trust and acceptance with satisfaction. Unstandardised fixed-effect estimates and 95% CIs from linear mixed models predicting satisfaction (*N* = 192 observations from 64 participants), controlling for condition and vignette, with a random intercept for participant. Open points show estimates with trust or acceptance entered alone; filled points show estimates with both entered together.](../figures/figure3_h2_satisfaction.png){#fig-h2 width="100%"}
+Compared with Asked vignettes in which participants consented to both
+requests (56 observations), those in which they declined both (14
+observations) had lower trust, *b* = −0.72, 95% CI [−1.08, −0.36];
+acceptance, *b* = −1.19, 95% CI [−1.65, −0.74]; and satisfaction,
+*b* = −1.32, 95% CI [−1.90, −0.74] (Holm-adjusted *p*s < .001). Mixed
+decisions (27 observations) fell in between. These differences largely
+reflected a general stance: participants' consent rate also predicted their
+ratings in vignettes where they were *not* asked (trust: *b* = 1.05, 95% CI
+[0.51, 1.59]; acceptance: *b* = 0.80, 95% CI [0.26, 1.34]; satisfaction:
+*b* = 0.97, 95% CI [0.42, 1.51]; *p*s ≤ .004), and this association was not
+significantly stronger in Asked vignettes (Holm-adjusted *p*s = .719).
+Relative to their own Not asked ratings, ratings in vignettes where
+participants declined were lower than where they consented, but
+significantly only for acceptance (*b* = −0.50, 95% CI [−0.89, −0.11],
+Holm-adjusted *p* = .040). This difference rested on a few participants, most
+of whom declined in Vignette 3, and did not survive removing them.
 
-## Exploratory Analyses: Consent Decisions
+## Exploratory: AI Use and Participant Characteristics (RQ2)
 
-**Which requests were declined.** Across the six consent requests,
-participants declined between 6 and 9 of the 32–33 requests at check-in,
-examination, and the first follow-up request (sending information to the
-specialist clinic). The exception was the second follow-up request, to draft
-a prescription, which 19 of 32 participants (59%) declined (@fig-declines). As
-a result, most "declined both" responses occurred in Vignette 3.
-
-![Proportion of participants declining each consent request. Bars show the percentage of participants in the Asked condition who declined each of MedHelper's consent requests, with Wilson 95% CIs; labels give the number who declined out of the number asked. The request to draft a prescription (dark bar) was declined far more often than the requests to handle information.](../figures/figure4_consent_declines.png){#fig-declines width="100%"}
-
-**Ratings by decision.** Among Asked vignettes, we compared ratings across
-participants' responses to the two consent requests: consented to both
-(56 observations, 41 participants), mixed (27 observations,
-23 participants), or declined both (14 observations, 12 participants).
-Consent decision was associated with trust, *F*(2, 50.9) = 10.96,
-*p* < .001; acceptance, *F*(2, 75.9) = 18.77, *p* < .001; and satisfaction,
-*F*(2, 91.9) = 13.66, *p* < .001. Relative to participants who consented to
-both requests, those who declined both gave lower ratings of trust,
-*b* = −0.72, 95% CI [−1.08, −0.36]; acceptance, *b* = −1.19, 95% CI
-[−1.65, −0.74]; and satisfaction, *b* = −1.32, 95% CI [−1.90, −0.74]
-(Holm-adjusted *p*s < .001). Mixed decisions fell in between (trust:
-*b* = −0.24, *p* = .044; acceptance: *b* = −0.41, *p* = .007; satisfaction:
-*b* = −0.38, *p* = .047; Holm-adjusted within outcome).
-
-**Decisions as a marker of general stance.** These differences appeared to
-reflect, in large part, participants' general stance toward MedHelper.
-Participants' consent rate (the proportion of requests accepted) also
-predicted their ratings in the vignettes in which they were *not* asked:
-trust, *b* = 1.05, 95% CI [0.51, 1.59], *p* < .001; acceptance, *b* = 0.80,
-95% CI [0.26, 1.34], *p* = .004; satisfaction, *b* = 0.97, 95% CI
-[0.42, 1.51], *p* < .001. A Consent Rate × Condition interaction tested
-whether this gap was larger in Asked than in Not asked vignettes. The gap was
-numerically larger when participants were asked, but not significantly so:
-trust, *b* = 0.18, 95% CI [−0.17, 0.53], *p* = .312; acceptance, *b* = 0.27,
-95% CI [−0.18, 0.71], *p* = .240; satisfaction, *b* = 0.17, 95% CI
-[−0.42, 0.76], *p* = .580 (Holm-adjusted *p*s = .719). The CIs nonetheless
-allow for a moderate additional effect of the decision, so it cannot be ruled
-out.
-
-**Distance from the Not asked condition.** @fig-status shows mean ratings for
-each consent status. For every outcome, participants who consented to both
-requests rated at or above the Not asked mean, and those who declined both
-rated below it. At the group level, the gap between Not asked and "declined
-both" ratings was larger than the gap between Not asked and "consented to
-both" ratings by 0.67 points for trust, 95% CI [0.13, 1.20], *p* = .015; 0.71
-for acceptance, 95% CI [0.09, 1.33], *p* = .026; and 0.69 for satisfaction,
-95% CI [0.02, 1.37], *p* = .044. After Holm correction, the difference
-remained significant for trust (adjusted *p* = .045) but not for acceptance
-or satisfaction (adjusted *p*s = .051).
-
-![Trust, acceptance, and satisfaction by consent status. Black points and error bars show means and 95% CIs for vignettes in which participants were not asked for consent and, among vignettes in which they were asked, by their response to the two consent requests (consented to both, consented to one [mixed], declined both). Means are adjusted for vignette, and CIs use cluster-robust standard errors by participant (192 observations from 64 participants). Grey points are individual ratings, jittered to reduce overlap. The dashed line marks the Not asked mean. Consent responses were chosen by participants, so differences between groups are correlational.](../figures/figure5_status_means.png){#fig-status width="100%"}
-
-Relative to their own Not asked ratings, participants rated higher in
-vignettes where they consented to both requests (trust: 0.14, 95% CI
-[0.01, 0.27]; acceptance: 0.25, 95% CI [0.06, 0.43]; satisfaction: 0.21, 95%
-CI [−0.00, 0.43]). They rated lower where they declined both (trust: −0.12,
-95% CI [−0.36, 0.12]; acceptance: −0.25, 95% CI [−0.60, 0.10]; satisfaction:
-−0.20, 95% CI [−0.62, 0.23]). The two gaps were of almost identical size
-(differences in absolute gap −0.02 to 0.00 points, *p*s ≥ .889), so the
-larger group-level gap to decliners reflected decliners being lower raters in
-general. Relative to their own baseline, ratings in a vignette where the
-participant declined were also lower than ratings where they consented, but
-this difference was significant only for acceptance: trust, *b* = −0.26,
-95% CI [−0.52, 0.00], *p* = .052; acceptance, *b* = −0.50, 95% CI
-[−0.89, −0.11], *p* = .013; satisfaction, *b* = −0.41, 95% CI [−0.89, 0.07],
-*p* = .094 (Holm-adjusted *p*s = .040 for acceptance and .104 for trust and
-satisfaction). This gives weak evidence that the decision was associated with
-ratings of that particular vignette, beyond the participant's general stance.
-
-Even this weak association was not robust. Nine of the 14 "declined both"
-ratings came from Vignette 3. The association did not differ significantly
-across vignettes (Decision × Vignette interaction, *p*s ≥ .738), but with
-only two and three "declined both" ratings in Vignettes 1 and 2, this test
-had little power. When the Vignette 3 "declined both" ratings were removed,
-the differences kept their direction (−0.21 to −0.47 points) but were not
-significant for any outcome (*p*s = .115–.563). Removing Vignette 3
-altogether left only acceptance significant (*b* = −0.68, *p* = .002), an
-estimate based on five "declined both" ratings. The estimates rested largely
-on the 12 participants whose decision differed between their two Asked
-vignettes, for whom declined and consented ratings could be compared within
-the same person. Of the five such participants who declined both requests in
-one vignette, four did so in Vignette 3. Without these 12 participants, the
-differences shrank to −0.02 to −0.11 points (*p*s ≥ .661). Weighting all
-observations equally (no random intercept, cluster-robust standard errors)
-gave differences of −0.15 to −0.35 points, none of them significant
-(*p*s ≥ .086). Any vignette-specific association between declining and lower
-ratings therefore rests on a small number of participants, most of whom
-declined in Vignette 3. Like the other exploratory results, it is
-correlational: a participant who disliked a particular scenario may have
-declined consent because of it.
-
-## Exploratory Analyses: AI Use and Other Participant Characteristics
-
-Participants' prior use of AI tools was associated with how favourably they
-rated MedHelper overall (@tbl-ai). Those who used AI more often for personal
-purposes gave higher ratings on all three outcomes (ρs = .32–.38), and the
-associations with acceptance and satisfaction remained significant after
-Holm correction. The pattern was not a steady increase, however: weekly users
-rated MedHelper highest (trust *M* = 3.32, satisfaction *M* = 3.62), while
-daily users (trust *M* = 2.98, satisfaction *M* = 3.21) rated it closer to
-participants who never used AI personally (trust *M* = 2.69, satisfaction
-*M* = 2.95). Participants who had used an AI tool for their own health rated
-MedHelper about half a point higher than those who had not, on trust (0.51)
-and satisfaction (0.53), and 0.35 points higher on acceptance; the
-satisfaction difference remained significant after Holm correction. AI use
-for school or work was not associated with ratings (ρs = .18–.20,
-*p*s ≥ .108).
+Participants who used AI more were more favourable toward MedHelper
+(@tbl-ai). Personal AI use correlated with all three outcomes
+(ρs = .32–.38), significantly after Holm correction for acceptance and
+satisfaction, though not monotonically: weekly users rated MedHelper highest
+(satisfaction *M* = 3.62), and daily users (3.21) were closer to those who
+never used AI personally (2.95). Those who had used AI for their own health
+rated it 0.35–0.53 points higher. AI use for school or work was not
+associated with ratings. Personal and health-related use were correlated
+(ρ = .43), and in a joint model with age neither was significant
+(*p*s ≥ .056). Age, gender, role, and field of study were not associated
+with ratings (Holm-adjusted *p*s ≥ .679).
 
 : Associations of AI use with participants' average ratings {#tbl-ai}
 
@@ -824,188 +468,108 @@ for school or work was not associated with ratings (ρs = .18–.20,
 | | Acceptance | 0.35 [−0.02, 0.72] | .061 | .242 |
 | | Satisfaction | 0.53 [0.16, 0.90] | .006 | .048 |
 
-*Note.* Outcomes are each participant's mean across the three vignettes
-(*N* = 64; *n* = 60 for own-health use, excluding 4 "not sure"). AI use
-frequency was coded never = 0 to daily = 4. Own-health differences are in
-scale points (Welch's *t* tests; Hedges' *g* = 0.67, 0.49, and 0.73). Holm
-correction is across the nine tests in the table.
-
-Personal AI use and AI use for health were related (ρ = .43). When both were
-entered in one model together with age, neither was significantly associated
-with any outcome (*p*s ≥ .056), so these data cannot tell their contributions
-apart; both may reflect general familiarity or comfort with AI. Older
-participants tended to rate MedHelper somewhat higher (ρs = .21–.24), but not
-significantly (*p*s = .057–.098; Holm-adjusted *p*s ≥ .679), and age was not
-associated with ratings in the joint model (*p*s ≥ .133). Gender, role, and
-field of study were not associated with ratings (*p*s ≥ .140).
+*Note.* Participant means across vignettes (*N* = 64; *n* = 60 for
+own-health use, excluding 4 "not sure"). Own-health differences are in scale
+points (Welch's *t* tests). Holm correction is across the nine tests.
 
 # Discussion
 
-We asked whether an AI health assistant that acts without asking for consent
-is trusted, accepted, and liked less than one that asks first. In the full
-sample it was not. Not being asked had no detectable effect on trust,
-acceptance, or satisfaction, either between participants or within
-participants. The within-person estimates were close to zero, and their CIs
-ruled out average decreases larger than 0.14–0.26 scale points. Three further
-findings qualify this null result and point to design implications.
+An AI health assistant that acted without asking was not rated lower than one
+that asked first: within-person effects were near zero, and decreases larger
+than 0.14–0.26 points were ruled out. This does not show that people are
+indifferent to being asked. Most did not notice when they were not asked, so
+the study mainly shows that an after-the-fact notice did not change ratings.
+It also does not compare MedHelper with care that involves no AI, and
+participants role-played a patient rather than receiving care.
 
 ## Many People Did Not Notice the Agent Acting Without Asking
 
-The most important qualification is that the manipulation was often not
-perceived. When MedHelper acted and informed participants afterwards, only
-38% of answers later reported that it had acted without asking. A third believed it had
-asked first. In contrast, nearly all participants in the Asked condition
-correctly recalled being asked. A request that requires a response is
-memorable; an after-the-fact notification apparently is not.
+When MedHelper acted and informed participants afterwards, only 38% of
+answers later reported that it had acted without asking, whereas nearly all
+participants recalled being asked. A request that needs a response is
+memorable; an after-the-fact notification apparently is not. The null effect
+of condition may therefore partly reflect a weak manipulation. Those who did
+notice rated MedHelper lower, consistent with reactance theory
+[@brehm1966], but the check came after the ratings, so we cannot separate an
+effect of noticing from an effect of disliking. For design, this is a
+warning about notification-based transparency: if people do not register
+that an agent has acted, informing them afterwards does little for awareness
+or control [@chan2023; @amershi2019]. Agents that act first should make
+their actions salient and reviewable, for example through activity summaries
+or easy undo.
 
-This has two implications. For interpreting our results, the null effect of
-condition may partly reflect a weak manipulation rather than indifference to
-being asked. Among participants who did recognise that MedHelper acted
-without asking, ratings were lower by roughly a quarter to two-fifths of a
-scale point. This is consistent with H1 and with reactance theory's prediction
-that people respond negatively to a perceived loss of choice [@brehm1966].
-However, this comparison is self-selected. The manipulation check came after
-all three vignettes and their ratings, so participants who rated MedHelper poorly may have
-been more likely to remember its actions as unauthorised. Our data cannot
-distinguish an effect of noticing from an effect of disliking.
+## Which Actions Warrant Asking
 
-For design, the finding is a warning about notification-based transparency.
-If people do not register that an agent has acted on their behalf, informing
-them afterwards does little to support awareness or control. This matters
-for agents that act autonomously on sensitive information [@chan2023;
-@amershi2019]. Designers who choose to act first and inform afterwards should
-consider making autonomous actions more salient and reviewable, for example
-through activity summaries or easy ways to undo an action, rather than
-relying on a passing notification.
+The routine actions in our vignettes, such as reviewing records or sending a
+referral, plausibly match the norms of a clinic visit, and flows that match
+their context are not experienced as violations [@nissenbaum2004;
+@yang2019]. Few participants declined these requests. Most, however,
+declined to let MedHelper draft a prescription, which moves the agent from
+handling information into a clinical decision. This fits the
+mixed-initiative principle that the need to ask depends on the stakes
+[@horvitz1999] and patients' reluctance to let AI make medical decisions
+[@longoni2019]. Designers could reserve explicit requests for actions that
+fall outside contextual norms, reducing consent fatigue [@solove2013].
 
-## Asking May Not Be Penalised for Routine Actions
+## Attitudes Shape Ratings More Than Asking Did
 
-Even setting the manipulation check aside, the actions in our vignettes may
-not have been ones participants felt needed their permission. Reviewing
-records at check-in, recording an examination, and sending information to a
-specialist are plausibly within the norms of a clinical visit. Under
-contextual integrity, information flows that match the norms of their
-context are not experienced as violations [@nissenbaum2004]. This
-interpretation is consistent with "unremarkable" AI that fits into existing
-workflows [@yang2019], and with the low rate at which participants declined
-these requests. If not asking carries little cost for routine actions,
-designers could reserve explicit consent for actions that fall outside
-contextual norms. This would reduce the consent fatigue that undermines
-meaningful choice [@solove2013; @obar2020].
-
-## Consent Decisions Depend on the Action and Reveal Attitudes
-
-Participants' decisions point to where the boundary of acceptable autonomy
-lies. Most participants accepted MedHelper's requests to review records,
-record and summarise a visit, and share information with a specialist. A
-majority, however, declined its request to draft a prescription. Drafting a
-prescription moves the agent from handling information to taking part in a
-clinical decision, which participants may have seen as the provider's role.
-This pattern fits the mixed-initiative principle that the need to ask
-depends on the stakes of the action [@horvitz1999]. It also echoes patients'
-broader reluctance to let AI make medical decisions [@longoni2019]. Consent
-requests may be most valuable, and most often refused, for actions that
-cross from administrative support into clinical judgement.
-
-Consent decisions were also strongly associated with how participants rated
-MedHelper. People who declined its requests rated it lower, by up to 1.3
-points compared with those who consented. Much of this reflected a stable
-stance: the same participants also rated MedHelper lower in vignettes where
-they were never asked. The evidence that declining was associated with lower
-ratings of the specific vignette, beyond this stance, was weak (significant
-only for acceptance) and rested on a few participants, most of them declining
-the prescription request. A
-practical implication is that consent responses carry information. An agent
-whose requests are repeatedly declined could treat this as a signal to ask
-more often or act more conservatively, rather than treating each decision in
-isolation.
-
-## Trust, Acceptance, and Satisfaction
-
-As expected, trust and acceptance both predicted satisfaction (H2). Within
-participants, a stage in which someone trusted or accepted MedHelper more
-than usual was also one in which they were more satisfied. Between
-participants, acceptance (enjoyment, worthwhileness, convenience, and
-intention to keep using) was the stronger predictor, and trust added little
-once acceptance was accounted for. Overall satisfaction with an assistant
-may therefore depend more on whether it is useful and pleasant than on how
-comfortable people feel relying on it. These are concurrent, self-reported
-associations and do not establish causal direction.
-
-## Prior AI Experience
-
-Participants' own experience with AI tools was associated with how they
-rated MedHelper, more consistently than any demographic characteristic.
-People who used AI for personal purposes, and especially those who had
-already used it for their own health, rated MedHelper more favourably. This
-fits accounts in which familiarity with automation shapes trust in it
-[@lee2004], and suggests that attitudes toward AI health agents are shaped
-partly by what people bring to the interaction rather than only by how the
-agent behaves. Two details temper this conclusion. First, the association
-with personal use was not monotonic: daily users rated MedHelper lower than
-weekly users, perhaps because heavy users are more aware of AI tools'
-limitations. Second, personal use and health-related use overlapped, so we
-cannot say which matters. AI use for school or work, by contrast, was
-unrelated to ratings. A practical implication for designers and evaluators
-is that participants' AI experience should be measured and considered when
-comparing reactions to AI agents, because it may account for more variation
-than the design choices being tested.
+Consent decisions, acceptance, and AI experience all pointed to stable
+attitudes. People who declined requests rated MedHelper lower even when they
+were never asked, so an agent could treat repeated declines as a signal to
+act more conservatively. Acceptance (enjoyment, worthwhileness, convenience,
+intention to keep using) predicted satisfaction more than trust did between
+participants, suggesting that satisfaction depends more on usefulness than
+on comfort with reliance. Participants who used AI personally or for their
+health rated MedHelper more favourably, consistent with familiarity shaping
+trust in automation [@lee2004]. Evaluations of AI agents should therefore
+measure prior AI experience, which may explain more variation than the
+design choice being tested. These associations are correlational.
 
 ## Limitations
 
-Several limitations constrain these conclusions.
-
-- **Hypothetical text vignettes.** Participants read about a patient
-  interacting with MedHelper rather than using a real system with their own
-  health information. Reactions to an actual agent, especially one handling
-  personal data, may be stronger. The vignette text was drafted with LLM
-  prompts to approximate current assistants' behaviour, but its realism was
-  not evaluated.
-- **Manipulation strength and measurement.** The Not asked condition was
-  often not recognised, which weakens the test of H1. The manipulation check
-  was retrospective and may itself have been influenced by participants'
-  ratings. Each check question also named only one of the vignette's two
-  actions; at follow-up, for example, it asked about sending the summary but
-  not about the prescription.
-- **Sample.** Participants were a convenience sample, mostly
-  university-affiliated, with high AI use. They may be more comfortable with
-  AI agents than the general patient population.
-- **Design.** Vignettes were presented in a fixed order, so differences
-  between vignettes are confounded with position. Each vignette also involved
-  different actions, so condition effects are averaged over actions that
-  differ in sensitivity. With about 32 participants per condition, the
-  between-participant comparisons could detect only large effects.
-- **Measures.** Satisfaction was measured with a single item. Open-ended
-  comments were collected but not analysed.
-- **Self-selected decisions.** Consent decisions were chosen by participants,
-  so the exploratory analyses describe associations, not effects of
-  consenting or declining. The "declined both" group was small
-  (14 observations).
+- **Vignettes and comparison.** Participants read hypothetical text
+  vignettes rather than using a real system with their own data, and the
+  LLM-drafted text was not validated for realism. Both conditions used
+  MedHelper, so ratings cannot be compared with standard care.
+- **Manipulation.** The Not asked condition was often not recognised. The
+  check was retrospective and named only one of each vignette's two actions
+  (at follow-up, sending the summary but not the prescription).
+- **Sample and design.** Participants were a university-heavy convenience
+  sample with high AI use. Vignettes came in a fixed order, so vignette
+  differences are confounded with position and with the actions involved.
+  Between-participant comparisons could detect only large effects.
+- **Measures and analysis.** Satisfaction was a single item, and open-ended
+  comments were not analysed. The study was not preregistered, and the
+  equivalence bound and follow-up analyses were chosen after seeing the data.
+  Consent decisions were self-selected, so RQ1 results are associations.
 
 ## Future Work
 
-Future studies should make the absence of a consent request more salient,
-for example by measuring awareness immediately after each action, and test
-whether noticing an unrequested action causes lower trust. Varying the stakes
-of the action independently of the clinical stage, from routine information
-handling to clinical decisions such as drafting prescriptions, would show
-where asking matters most. Studies with interactive prototypes and patient
-populations, and qualitative analysis of participants' open-ended comments,
-would help explain why people accept or decline an AI agent's requests.
+Future studies should measure awareness immediately after each action, test
+whether noticing an unrequested action causes lower trust, and vary the
+stakes of actions independently of the visit stage. Interactive prototypes,
+patient samples, and analysis of open-ended comments would help explain why
+people accept or decline an agent's requests.
 
 # Conclusion
 
-We examined whether an AI health assistant that acts without asking for
-consent is evaluated less favourably than one that asks first. In a
-within-participant vignette study, not being asked did not lower trust,
-acceptance, or satisfaction on average. However, most participants who were
-not asked did not register it, and those who did rated the assistant lower.
-Participants readily consented to routine information handling but most
-declined to let the assistant draft a prescription. Those who declined
-requests rated the assistant lower across the board. For designers of AI
-agents in healthcare, these results suggest that the question is not simply
-whether to ask. It is which actions warrant asking, and how to make
-autonomous actions visible when the agent does not ask.
+Not being asked for consent did not lower trust, acceptance, or satisfaction
+with an AI health assistant on average, but most participants who were not
+asked did not notice, and those who did rated it lower. Participants readily
+consented to routine information handling but declined to let the assistant
+draft a prescription. For designers of AI agents in healthcare, the question
+is not simply whether to ask, but which actions warrant asking and how to
+make actions visible when the agent does not ask.
+
+# Open Science {.unnumbered}
+
+The full survey instrument, analysis scripts, and rendered analysis reports
+(including the per-vignette and robustness results summarised here) will be
+released on OSF [OSF link]; code is also at
+<https://github.com/aksanford/cs770_9a>. We will release de-identified
+rating data only. Open-ended comments and free-text field-of-study responses
+are withheld, because participants did not consent to sharing information
+that could identify them in a small convenience sample.
 
 # References {.unnumbered}
 

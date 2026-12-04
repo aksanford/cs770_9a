@@ -24,7 +24,7 @@ In an online vignette study, 64 participants followed a patient through three st
 - Participants who declined consent rated MedHelper lower overall, even in stages where they weren't asked. Declines were concentrated on a request to draft a prescription.
 - Participants who used AI tools in their personal lives, or had used AI for their own health, rated MedHelper more favourably. AI use for school or work was unrelated to ratings.
 
-![Within-participant effect of not being asked for consent](figures/figure2_h1_within.png)
+![Within-participant effect of not being asked for consent](figures/figure1_h1_within.png)
 
 ## Analysis
 

@@ -64,7 +64,7 @@ save_figure <- function(plot, name, width, height) {
 }
 ```
 
-## Figure 2: Within-participant effect of not being asked for consent
+## Figure 1: Within-participant effect of not being asked for consent
 
 Panel A shows each participant's observed mean rating in the vignettes where
 they were asked versus not asked (thin lines), with the mean across
@@ -133,10 +133,10 @@ fig1 <- fig1a / fig1b +
   plot_annotation(tag_levels = "A")
 
 fig1
-save_figure(fig1, "figure2_h1_within", width = 6.5, height = 5.5)
+save_figure(fig1, "figure1_h1_within", width = 6.5, height = 5.5)
 ```
 
-**Suggested caption.** *Figure 2. Trust, Acceptance, and Satisfaction When
+**Suggested caption.** *Figure 1. Trust, Acceptance, and Satisfaction When
 Participants Were or Were Not Asked for Consent.* (A) Thin lines show each
 participant's mean rating in vignettes in which they were asked for consent
 and in which they were not (*N* = `r n_distinct(res$mm_data$ResponseId)`). Black points and error bars show the
@@ -382,7 +382,7 @@ CIs; labels give the number who declined out of the number asked. The request
 to draft a prescription (dark bar) was declined far more often than the
 requests to handle information.
 
-## Figure 1: Ratings by manipulation-check answer
+## Figure 2: Ratings by manipulation-check answer
 
 Mean ratings in Asked vignettes where participants correctly recalled being
 asked, and in Not asked vignettes split by what participants recalled.
@@ -483,10 +483,10 @@ fig5 <- ggplot(check_means, aes(x = mean, y = fct_rev(group))) +
   theme_apa(base_size = 9)
 
 fig5
-save_figure(fig5, "figure1_manipulation_check", width = 6.5, height = 2.8)
+save_figure(fig5, "figure2_manipulation_check", width = 6.5, height = 2.8)
 ```
 
-**Suggested caption.** *Figure 1. Ratings by What Participants Recalled About
+**Suggested caption.** *Figure 2. Ratings by What Participants Recalled About
 Being Asked.* Black points and error bars show means and 95% CIs (cluster-robust
 standard errors by participant) for Asked vignettes in which participants
 correctly recalled being asked, and for Not asked vignettes grouped by whether
