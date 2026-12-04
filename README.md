@@ -45,6 +45,7 @@ All analyses are in R:
 | `scripts/figures.qmd` | Manuscript figures, saved to `figures/` |
 | `scripts/functions.R` | Shared helper functions |
 | `paper/paper.qmd` | Full paper draft (renders to `paper/paper.docx`) |
+| `paper/paper_acm.pdf` | The paper in ACM sigconf format (acmart), built by `paper/build_acm.R` |
 | `paper/references.bib` | References |
 | `figures/` | Figures in PNG and PDF |
 
@@ -57,5 +58,6 @@ Participant data is not shared in this repository: `data/` and `output/` are git
 3. `scripts/inferential.qmd`
 4. `scripts/figures.qmd`
 5. `paper/paper.qmd`
+6. `Rscript paper/build_acm.R` for the ACM PDF (needs Quarto on PATH and TinyTeX)
 
-Required packages: tidyverse, here, lmerTest, ordinal, emmeans, broom, broom.mixed, sandwich, rmcorr, performance, effectsize, gtsummary, patchwork, glue, knitr and ragg.
+Required packages: tidyverse, here, lmerTest, ordinal, emmeans, broom, broom.mixed, sandwich, rmcorr, performance, effectsize, gtsummary, patchwork, glue, knitr and ragg, plus tinytex for the ACM build.

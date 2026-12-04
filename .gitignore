@@ -31,6 +31,15 @@ venv/
 *_files/
 scripts/*.html
 
+# ACM build intermediates (paper/build_acm.R; left behind if a build fails)
+paper/paper_acm.qmd
+paper/paper_acm.tex
+paper/paper_acm.log
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.out
+
 # R (keep the .Rproj file; ignore per-user RStudio state)
 .Rhistory
 .RData
