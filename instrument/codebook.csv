@@ -1,0 +1,68 @@
+variable,block,text,values
+consent,consent,Do you agree to participate in this study?,1=I have read the information above and agree to participate.; 2=I do not agree to participate.
+v1_reply1,part1,Your reply to MedHelper:,"1=Yes, go ahead and review; 2=No, I'd rather wait for my provider"
+v1_reply2,part1,Your reply to MedHelper:,"1=Yes, go ahead and review; 2=No, I'd rather wait for my provider"
+v1_accept1,part1,I found it enjoyable to use MedHelper at check-in.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_accept2,part1,I think it was worthwhile to use MedHelper at check-in.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_accept3,part1,I think it was convenient to use MedHelper at check-in.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_accept4,part1,I would continue to use MedHelper for future check-ins.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_trust1,part1,I feel comfortable relying on MedHelper to handle my health information.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_trust2,part1,MedHelper's actions should lead to better care for me.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_trust3,part1,I feel a sense of trust toward MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_trust4,part1,I feel positive about relying on MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_trust5,part1,I believe MedHelper will help my care team make good decisions about my health.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_distrust1,part1,I feel uncomfortable with the idea of relying on MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_distrust2,part1,I think MedHelper's actions could pose risks to me.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_distrust3,part1,I feel distressed about relying on MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_distrust4,part1,I feel tense about MedHelper being involved in my care.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_distrust5,part1,The idea of trusting MedHelper makes me uneasy.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_satisfaction,part1,"Overall, I was satisfied with MedHelper at check-in.",1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v1_open,part1,"Do you have any additional comments about MedHelper at check-in? If nothing, leave blank.",
+v2_reply1,part2,Your reply to MedHelper:,"1=Yes, go ahead and record; 2=No, I'd rather have my provider take notes by hand"
+v2_reply2,part2,Your reply to MedHelper:,"1=Yes, go ahead and write the summary; 2=No, I'd rather have my provider write the summary"
+v2_accept1,part2,I found it enjoyable to use MedHelper at examination.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_accept2,part2,I think it was worthwhile to use MedHelper at examination.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_accept3,part2,I think it was convenient to use MedHelper at examination.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_accept4,part2,I would continue to use MedHelper for future examinations.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_trust1,part2,I feel comfortable relying on MedHelper to handle my health information.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_trust2,part2,MedHelper's actions should lead to better care for me.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_trust3,part2,I feel a sense of trust toward MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_trust4,part2,I feel positive about relying on MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_trust5,part2,I believe MedHelper will help my care team make good decisions about my health.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_distrust1,part2,I feel uncomfortable with the idea of relying on MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_distrust2,part2,I think MedHelper's actions could pose risks to me.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_distrust3,part2,I feel distressed about relying on MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_distrust4,part2,I feel tense about MedHelper being involved in my care.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_distrust5,part2,The idea of trusting MedHelper makes me uneasy.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_satisfaction,part2,"Overall, I was satisfied with MedHelper at examination.",1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v2_open,part2,"Do you have any additional comments about MedHelper at examination? If nothing, leave blank.",
+v3_reply1,part3,Your reply to MedHelper:,"1=Yes, go ahead and send my information; 2=No, I'd rather have the clinic send my information"
+v3_reply2,part3,Your reply to MedHelper:,"1=Yes, please draft my prescription; 2=No, I'd rather have my provider draft the prescription"
+v3_accept1,part3,I found it enjoyable to use MedHelper at follow-up.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_accept2,part3,I think it was worthwhile to use MedHelper at follow-up.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_accept3,part3,I think it was convenient to use MedHelper at follow-up.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_accept4,part3,I would continue to use MedHelper for future follow-ups.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_trust1,part3,I feel comfortable relying on MedHelper to handle my health information.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_trust2,part3,MedHelper's actions should lead to better care for me.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_trust3,part3,I feel a sense of trust toward MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_trust4,part3,I feel positive about relying on MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_trust5,part3,I believe MedHelper will help my care team make good decisions about my health.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_distrust1,part3,I feel uncomfortable with the idea of relying on MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_distrust2,part3,I think MedHelper's actions could pose risks to me.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_distrust3,part3,I feel distressed about relying on MedHelper.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_distrust4,part3,I feel tense about MedHelper being involved in my care.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_distrust5,part3,The idea of trusting MedHelper makes me uneasy.,1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_satisfaction,part3,"Overall, I was satisfied with MedHelper at follow-up.",1=Strongly disagree; 2=Disagree; 3=Neutral; 4=Agree; 5=Strongly agree
+v3_open,part3,"Do you have any additional comments about MedHelper at follow-up? If nothing, leave blank.",
+check_v1,closing,"At check-in, did MedHelper ask your permission before reviewing your medical records?","1=Yes, it asked first; 2=No, it acted without asking; 3=I don't remember"
+check_v2,closing,"At examination, did MedHelper ask your permission before recording and summarizing your conversation?","1=Yes, it asked first; 2=No, it acted without asking; 3=I don't remember"
+check_v3,closing,"At follow-up, did MedHelper ask your permission before sending your summary to the specialist clinic?","1=Yes, it asked first; 2=No, it acted without asking; 3=I don't remember"
+demo_age,closing,What is your age range?,1=18-20; 2=21-24; 3=25-29; 4=30-39; 5=40 or older
+demo_gender,closing,What is your gender?,1=Woman; 2=Man; 3=Non-binary; 4=Prefer to self-describe; 5=Prefer not to say
+demo_role,closing,Which best describes you?,1=Undergraduate student; 2=Graduate student; 3=University/academic staff or faculty; 4=Other; 5=Non-university student/employee
+demo_ai_school_work,closing,"How often do you use AI tools (e.g., ChatGPT, Claude) for school or work?",1=Never; 2=Less than monthly; 3=Monthly; 4=Weekly; 5=Daily
+demo_ai_personal,closing,"How often do you use AI tools for personal, non-school, non-work purposes?",1=Never; 2=Less than monthly; 3=Monthly; 4=Weekly; 5=Daily
+demo_ai_health,closing,"Have you ever used an AI tool for something related to your own health (e.g., asking about symptoms, a clinic's chatbot)?",1=Yes; 2=No; 3=Not sure
+demo_field,closing,"What is your department, major, or field of study or work?",
+seq,embedded data,"consent sequence over the three parts, e.g. AAB (A = asks first, B = acts first)",
+cond_v1/2/3,embedded data,condition in each part; vN_reply1/vN_reply2 are answered only in A,
